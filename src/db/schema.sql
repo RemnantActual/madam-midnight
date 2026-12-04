@@ -26,3 +26,16 @@ CREATE TABLE IF NOT EXISTS message_cache (
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_mc_created ON message_cache (created_at);
+
+CREATE TABLE IF NOT EXISTS support_tickets (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id TEXT NOT NULL,
+  channel_id TEXT NOT NULL, -- where /gethelp was used
+  thread_id TEXT,
+  topic TEXT,
+  status TEXT NOT NULL DEFAULT 'open', -- open | closed
+  opened_at INTEGER NOT NULL,
+  closed_by TEXT,
+  closed_at INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_st_user_status ON support_tickets (user_id, status);

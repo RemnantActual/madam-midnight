@@ -1,6 +1,7 @@
 const { MessageFlags } = require("discord.js");
 const verification = require("../lib/verification");
 const roleMenu = require("../lib/roleMenu");
+const support = require("../lib/support");
 
 module.exports = {
   name: "interactionCreate",
@@ -12,6 +13,7 @@ module.exports = {
         return;
       }
       if (interaction.isButton() && interaction.customId.startsWith("ver:")) return await verification.handleButton(interaction);
+      if (interaction.isButton() && interaction.customId.startsWith("sup:")) return await support.handleButton(interaction);
       if (interaction.isModalSubmit() && interaction.customId.startsWith("ver:")) return await verification.handleModal(interaction);
       if (interaction.isStringSelectMenu() && interaction.customId.startsWith(roleMenu.PREFIX)) return await roleMenu.handleSelect(interaction);
     } catch (err) {

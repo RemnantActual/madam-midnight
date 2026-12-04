@@ -4,6 +4,7 @@ The Discord bot for **Midnight Temptations**, an 18+ community. It handles four 
 - ID-based age verification in private staff threads
 - DM Status and Dynamic Role picker menus
 - media channels that delete every message after a set time (5 minutes and 1 minute)
+- private support tickets with `/gethelp`
 - server logs
 
 ## Setup
@@ -55,6 +56,12 @@ All channel and role IDs live in `config.json`. So do:
    - Every photo or attachment in the thread is deleted immediately.
    - The thread is locked, then deleted after `threadDeleteHours`. The deletion still happens after a bot restart.
    - The outcome goes to the ticket log channel, **without** any images.
+
+## Support tickets
+
+Anyone can run `/gethelp` (with an optional topic) in a text channel. It opens a private thread in that channel with the member, Owner and Staff. Each member can have one open ticket at a time. The member or any staff member can press **CLOSE**, which locks and archives the thread. Openings and closings go to the ticket log channel.
+
+The bot needs **Create Private Threads** in any channel where members can use `/gethelp`.
 
 ## Logs (server log channel)
 
