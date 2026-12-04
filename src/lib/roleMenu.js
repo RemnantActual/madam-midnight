@@ -4,8 +4,13 @@ const { COLORS, embed } = require("./embeds");
 
 const PREFIX = "roles:"; // roles:<section key from config.roleMenus>
 
+// Sections in config order, except Dynamic Role always comes last.
+function sections() {
+  return Object.entries(config.roleMenus).sort(([a], [b]) => (a === "dynamic") - (b === "dynamic"));
+}
+
 function buildRows() {
-  return Object.entries(config.roleMenus).map(([key, section]) =>
+  return sections().map(([key, section]) =>
     new ActionRowBuilder().addComponents(
       new StringSelectMenuBuilder()
         .setCustomId(`${PREFIX}${key}`)
@@ -22,7 +27,7 @@ function buildPanel() {
     .setTitle("🎭 Choose Your Roles")
     .setDescription("Pick **one** option from each menu. Picking another option swaps it; clearing a menu removes the role.")
     .addFields(
-      Object.values(config.roleMenus).map((section) => ({
+      sections().map(([, section]) => ({
         name: section.title,
         value: section.options.map((o) => `<@&${o.roleId}>`).join("\n"),
         inline: true
