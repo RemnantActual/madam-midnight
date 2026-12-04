@@ -64,6 +64,8 @@ The bot logs these events:
 - bans and unbans
 - voice joins, leaves and moves, with the channel names and the time spent
 - message edits and deletes, including bulk deletes
-- role and nickname changes
+- role and nickname changes on members
+- channels created, deleted or updated: name, topic, category, slowmode, age restriction, and permission changes per role or member (allowed, denied, reset)
+- roles created, deleted or updated: name, colour, permissions, hoist, mentionable
 
 Messages inside verification threads are **never** logged. The media channels' automatic deletions aren't logged either.
