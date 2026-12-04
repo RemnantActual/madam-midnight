@@ -15,24 +15,6 @@
     "ticketLog": "1578223270019211264"
   },
   "roleMenus": {
-    "dm": {
-      "title": "DM Status",
-      "placeholder": "Choose your DM status",
-      "options": [
-        {
-          "label": "DMs Open",
-          "roleId": "1578166589751173264"
-        },
-        {
-          "label": "Ask to DM",
-          "roleId": "1578166619534790838"
-        },
-        {
-          "label": "DMs Closed",
-          "roleId": "1578166638115688611"
-        }
-      ]
-    },
     "dynamic": {
       "title": "Dynamic Role",
       "placeholder": "Choose your dynamic",
@@ -48,6 +30,24 @@
         {
           "label": "Sub",
           "roleId": "1578167027648954549"
+        }
+      ]
+    },
+    "dm": {
+      "title": "DM Status",
+      "placeholder": "Choose your DM status",
+      "options": [
+        {
+          "label": "DMs Open",
+          "roleId": "1578166589751173264"
+        },
+        {
+          "label": "Ask to DM",
+          "roleId": "1578166619534790838"
+        },
+        {
+          "label": "DMs Closed",
+          "roleId": "1578166638115688611"
         }
       ]
     }
