@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title CCN bot
+title Midnight bot
 
 REM Everyday control for the bot, in one place. Replaces start-bot.bat,
 REM stop.bat, stop-permanently.bat, deploy-and-restart.bat and the old
@@ -13,7 +13,7 @@ if /i "%~1"=="repair-autostart" goto :repair_elevated
 
 :menu
 echo.
-echo ================= CCN bot =================
+echo ================= Midnight bot =================
 echo   1  Start / restart
 echo   2  Restart + register slash commands  (after adding or changing a command)
 echo   3  Stop                               (comes back after a reboot)
@@ -49,7 +49,7 @@ call :run_bot
 goto :done
 
 :stop
-call pm2 describe classified-ccn-bot >nul 2>nul
+call pm2 describe midnight-bot >nul 2>nul
 if errorlevel 1 (
   echo Bot is not known to pm2 - nothing to stop.
 ) else (
@@ -61,12 +61,12 @@ call pm2 list
 goto :done
 
 :remove
-call pm2 describe classified-ccn-bot >nul 2>nul
+call pm2 describe midnight-bot >nul 2>nul
 if errorlevel 1 (
   echo Bot is not known to pm2 - nothing to stop.
 ) else (
   echo Stopping and removing the bot from pm2...
-  call pm2 delete classified-ccn-bot
+  call pm2 delete midnight-bot
   call pm2 save --force
   echo The bot is no longer in pm2's saved list, so a reboot will NOT start it.
   echo Pick 1 to bring it back.
@@ -95,7 +95,7 @@ if /i "%~1"=="repair-autostart" (
 goto :done
 
 :logs
-call pm2 logs classified-ccn-bot --lines 40 --nostream
+call pm2 logs midnight-bot --lines 40 --nostream
 goto :done
 
 :done
@@ -105,7 +105,7 @@ goto :menu
 
 REM Start the bot, or restart it if pm2 already knows it, then save.
 :run_bot
-call pm2 describe classified-ccn-bot >nul 2>nul
+call pm2 describe midnight-bot >nul 2>nul
 if errorlevel 1 (
   echo Bot not yet running under pm2 - starting it fresh...
   call npm run pm2:start

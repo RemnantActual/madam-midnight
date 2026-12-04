@@ -8,7 +8,7 @@ param(
 )
 . (Join-Path $PSScriptRoot 'common.ps1')
 
-Write-Host '=== CCN bot - pack this machine for a move ===' -ForegroundColor Cyan
+Write-Host '=== Midnight bot - pack this machine for a move ===' -ForegroundColor Cyan
 Write-Host "Project: $Root"
 
 Write-Step 'Checking the project'
@@ -25,7 +25,7 @@ Write-Ok 'package.json, .env and config.json present'
 Write-Step 'Choosing where to copy it'
 if (-not $Destination) {
   $usb = @(Get-Volume -ErrorAction SilentlyContinue | Where-Object { $_.DriveType -eq 'Removable' -and $_.DriveLetter } | Sort-Object DriveLetter)
-  $suggest = if ($usb.Count) { "$($usb[0].DriveLetter):\CCN v0" } else { '' }
+  $suggest = if ($usb.Count) { "$($usb[0].DriveLetter):\Midnight bot" } else { '' }
   if ($usb.Count) { Write-Note ('Removable drives: ' + (($usb | ForEach-Object { "$($_.DriveLetter): $($_.FileSystemLabel)" }) -join ', ')) }
   if ($Unattended -and $suggest) { $Destination = $suggest }
   else {
@@ -127,6 +127,6 @@ Write-Ok "Wrote $manifestPath"
 
 $fails = Show-Summary
 Write-Host 'Next: on the new laptop, copy the folder somewhere NOT synced by OneDrive'
-Write-Host '(e.g. C:\Bots\CCN v0), then double-click new-laptop\2-setup-new-laptop.bat.'
+Write-Host '(e.g. C:\Bots\Midnight bot), then double-click new-laptop\2-setup-new-laptop.bat.'
 Write-Host 'The .env on that stick holds the bot token - wipe the stick when you are done.' -ForegroundColor Yellow
 exit $fails

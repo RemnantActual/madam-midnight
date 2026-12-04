@@ -21,7 +21,7 @@ function Finish([int]$code) {
   exit $code
 }
 
-Write-Host '=== CCN bot - set up on this machine ===' -ForegroundColor Cyan
+Write-Host '=== Midnight bot - set up on this machine ===' -ForegroundColor Cyan
 Write-Host "Project: $Root"
 Update-SessionPath
 
@@ -84,7 +84,7 @@ if (-not (Test-Path $envPath)) {
   Set-DotEnvValue $envPath 'DISCORD_TOKEN' $token.Trim()
   Set-DotEnvValue $envPath 'CLIENT_ID' $clientId.Trim()
   Set-DotEnvValue $envPath 'GUILD_ID' $guildId.Trim()
-  Set-DotEnvValue $envPath 'DB_PATH' './data/ccn.sqlite'
+  Set-DotEnvValue $envPath 'DB_PATH' './data/midnight.sqlite'
   Set-DotEnvValue $envPath 'PURGE_ALL_CHANNELS_PHRASE' $phrase
   Write-Ok '.env written (PURGE_ALL_CHANNELS_PHRASE was randomly generated - look in .env)'
 }
@@ -167,7 +167,7 @@ if (Test-Path -LiteralPath $dbPath) {
   }
 } else {
   Write-Warn "No database at $dbPath - the bot will create an empty one."
-  Write-Note 'If you are moving an existing bot, copy data\ccn.sqlite over first.'
+  Write-Note 'If you are moving an existing bot, copy data\midnight.sqlite over first.'
   Add-Result warn 'Database' 'starting empty'
   if (-not (Ask-YesNo 'Start with an empty database?' $false)) { Finish 1 }
 }

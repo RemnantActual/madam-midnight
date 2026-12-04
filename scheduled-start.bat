@@ -3,7 +3,7 @@ setlocal
 cd /d "%~dp0"
 
 REM Don't run this by hand - Task Scheduler runs it at login (the
-REM CCN-Bot-Resurrect task). To start or restart the bot yourself, use bot.bat.
+REM Midnight-Bot-Resurrect task). To start or restart the bot yourself, use bot.bat.
 
 REM Task Scheduler entries sometimes run with a stripped-down PATH, so don't
 REM assume node/pm2 are already on it - locate them without hardcoding a

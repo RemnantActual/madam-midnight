@@ -1,29 +1,8 @@
-const { ChannelType } = require("discord.js");
-const { forwardDmToThread, forwardThreadReplyToDm } = require("../lib/dmRelay");
-const orders = require("../lib/orders/orders");
-const questAuto = require("../lib/quests/auto");
+const mediaPurge = require("../lib/mediaPurge");
 
 module.exports = {
   name: "messageCreate",
   async execute(message) {
-    if (message.author.bot) return;
-
-    // Orders: a reply in an active order's target channel. Fire-and-forget
-    // and NOT an early return -- the DM/thread relay below must still run for
-    // the same message.
-    if (message.guildId === process.env.GUILD_ID) {
-      orders.handleEvent(message.client, "message", message).catch((err) => console.error("Order message hook error:", err));
-      questAuto.handleQuestEvent(message.client, "message", message).catch((err) => console.error("Quest message hook error:", err));
-    }
-
-    try {
-      if (message.channel.type === ChannelType.DM) {
-        await forwardDmToThread(message.client, message);
-      } else if (message.channel.isThread?.()) {
-        await forwardThreadReplyToDm(message);
-      }
-    } catch (err) {
-      console.error("DM relay error:", err);
-    }
+    if (mediaPurge.isMediaChannel(message.channelId)) mediaPurge.schedule(message);
   }
 };

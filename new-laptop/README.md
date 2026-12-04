@@ -11,7 +11,7 @@ else is in `bot.bat` in the project folder.
 ## On the new laptop
 
 1. Copy the folder off the stick to somewhere **not synced by OneDrive**, e.g.
-   `C:\Bots\CCN v0`. (A new laptop often redirects Desktop into OneDrive, and
+   `C:\Bots\Midnight bot`. (A new laptop often redirects Desktop into OneDrive, and
    OneDrive locking the SQLite file while the bot writes to it can corrupt it.)
 2. Double-click `new-laptop\2-setup-new-laptop.bat`. Nothing needs installing first.
 

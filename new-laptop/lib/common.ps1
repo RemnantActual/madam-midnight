@@ -7,8 +7,8 @@
 $ErrorActionPreference = 'Continue'   # 'Stop' turns npm's stderr warnings into fatal errors on 5.1
 $Root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $Lib = $PSScriptRoot
-$BotName = 'classified-ccn-bot'
-$TaskName = 'CCN-Bot-Resurrect'
+$BotName = 'midnight-bot'
+$TaskName = 'Midnight-Bot-Resurrect'
 
 $script:Results = New-Object System.Collections.ArrayList
 $script:StepNo = 0
@@ -122,7 +122,7 @@ function Set-DotEnvValue([string]$path, [string]$key, [string]$value) {
 }
 
 function Get-DbPath([hashtable]$envVars) {
-  $p = if ($envVars -and $envVars['DB_PATH']) { $envVars['DB_PATH'] } else { './data/ccn.sqlite' }
+  $p = if ($envVars -and $envVars['DB_PATH']) { $envVars['DB_PATH'] } else { './data/midnight.sqlite' }
   if ([IO.Path]::IsPathRooted($p)) { return $p }
   return [IO.Path]::GetFullPath((Join-Path $Root $p))
 }

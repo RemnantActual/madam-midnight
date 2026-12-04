@@ -3,7 +3,7 @@
 . (Join-Path $PSScriptRoot 'common.ps1')
 Update-SessionPath
 
-Write-Host '=== CCN bot - health check ===' -ForegroundColor Cyan
+Write-Host '=== Midnight bot - health check ===' -ForegroundColor Cyan
 Write-Host "Project: $Root"
 
 Write-Step 'Tools'

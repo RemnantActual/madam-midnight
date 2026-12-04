@@ -1,0 +1,47 @@
+const { MessageFlags, SlashCommandBuilder } = require("discord.js");
+const config = require("../config");
+const { isStaff } = require("../lib/permissions");
+const verification = require("../lib/verification");
+const roleMenu = require("../lib/roleMenu");
+const mediaPurge = require("../lib/mediaPurge");
+
+module.exports = {
+  data: new SlashCommandBuilder()
+    .setName("setup")
+    .setDescription("Post one of the bot's panels (staff only).")
+    .addSubcommand((s) => s.setName("verify").setDescription("Post the verification panel with the VERIFY button."))
+    .addSubcommand((s) => s.setName("roles").setDescription("Post the DM Status / Dynamic Role menus."))
+    .addSubcommand((s) => s.setName("media").setDescription("Post and pin the 5-minute media notice.")),
+
+  async execute(interaction) {
+    if (!isStaff(interaction.member)) {
+      return interaction.reply({ content: "Only staff can use this.", flags: MessageFlags.Ephemeral });
+    }
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+
+    const sub = interaction.options.getSubcommand();
+    const target = { verify: "verify", roles: "roles", media: "media" }[sub];
+    const channel = await interaction.client.channels.fetch(config.channels[target]).catch(() => null);
+    if (!channel?.isTextBased()) return interaction.editReply("I can't find or see that channel. Check config.json and my permissions.");
+
+    try {
+      if (sub === "verify") {
+        await channel.send(verification.buildPanel());
+      } else if (sub === "roles") {
+        await channel.send(roleMenu.buildPanel());
+      } else {
+        const msg = await channel.send(mediaPurge.buildNotice());
+        await msg.pin().catch(async () => {
+          await interaction.followUp({
+            content: "⚠️ Posted, but I couldn't pin it. Without a pin it will be deleted with everything else. Give me Pin Messages, then pin it by hand.",
+            flags: MessageFlags.Ephemeral
+          });
+        });
+      }
+    } catch (err) {
+      console.error(`/setup ${sub} failed:`, err);
+      return interaction.editReply(`Couldn't post in ${channel}: ${err.message}`);
+    }
+    return interaction.editReply(`Posted in ${channel}.`);
+  }
+};

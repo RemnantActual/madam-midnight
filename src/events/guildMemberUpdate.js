@@ -1,12 +1,33 @@
-const referrals = require("../lib/referrals");
+const { AuditLogEvent } = require("discord.js");
+const { COLORS, embed, clip } = require("../lib/embeds");
+const { sendLog } = require("../lib/logChannels");
+const { findRecent } = require("../lib/auditLookup");
 
-// Pays referral milestones on promotion, whether it came from /a Rank or a
-// role change made by hand in Discord. Doesn't look at oldMember (it can be
-// partial); the referrals table's paid-at columns stop double payouts.
 module.exports = {
   name: "guildMemberUpdate",
   async execute(oldMember, newMember, client) {
-    if (newMember.guild.id !== process.env.GUILD_ID) return;
-    await referrals.checkPromotion(client, newMember).catch((err) => console.error("Referral promotion check error:", err));
+    if (oldMember.partial) return; // no "before" to compare against
+
+    const added = newMember.roles.cache.filter((r) => !oldMember.roles.cache.has(r.id));
+    const removed = oldMember.roles.cache.filter((r) => !newMember.roles.cache.has(r.id));
+    const nickChanged = oldMember.nickname !== newMember.nickname;
+    if (!added.size && !removed.size && !nickChanged) return;
+
+    const user = newMember.user;
+    const e = embed(COLORS.info)
+      .setAuthor({ name: user.tag, iconURL: user.displayAvatarURL() })
+      .setDescription(`👤 ${user} was updated`)
+      .setFooter({ text: `ID: ${user.id}` });
+    if (added.size) e.addFields({ name: "Roles added", value: clip(added.map((r) => `${r}`).join(" ")) });
+    if (removed.size) e.addFields({ name: "Roles removed", value: clip(removed.map((r) => `${r}`).join(" ")) });
+    if (nickChanged) {
+      e.addFields({ name: "Nickname", value: `${oldMember.nickname || "*(none)*"} → ${newMember.nickname || "*(none)*"}` });
+    }
+
+    const type = added.size || removed.size ? AuditLogEvent.MemberRoleUpdate : AuditLogEvent.MemberUpdate;
+    const entry = await findRecent(newMember.guild, type, (en) => en.target?.id === user.id, 10000);
+    if (entry && entry.executor?.id !== user.id) e.addFields({ name: "By", value: `${entry.executor}`, inline: true });
+
+    await sendLog(client, "serverLog", e);
   }
 };

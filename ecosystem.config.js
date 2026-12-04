@@ -1,7 +1,7 @@
 module.exports = {
   apps: [
     {
-      name: "classified-ccn-bot",
+      name: "midnight-bot",
       script: "src/index.js",
       cwd: __dirname,
       watch: false,

@@ -4,7 +4,7 @@
 # needed to overwrite a task that was first created from an admin window.
 . (Join-Path $PSScriptRoot 'common.ps1')
 
-Write-Host "=== CCN bot - re-register '$TaskName' ===" -ForegroundColor Cyan
+Write-Host "=== Midnight bot - re-register '$TaskName' ===" -ForegroundColor Cyan
 try {
   Register-BotAutostart
   $t = Get-ScheduledTask -TaskName $TaskName
