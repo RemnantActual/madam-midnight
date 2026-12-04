@@ -11,7 +11,18 @@ module.exports = {
     .setDescription("Post one of the bot's panels (staff only).")
     .addSubcommand((s) => s.setName("verify").setDescription("Post the verification panel with the VERIFY button."))
     .addSubcommand((s) => s.setName("roles").setDescription("Post the DM Status / Dynamic Role menus."))
-    .addSubcommand((s) => s.setName("media").setDescription("Post and pin the 5-minute media notice.")),
+    .addSubcommand((s) =>
+      s
+        .setName("media")
+        .setDescription("Post and pin the auto-delete notice in a media channel.")
+        .addStringOption((o) =>
+          o
+            .setName("channel")
+            .setDescription("Which media channel")
+            .setRequired(true)
+            .addChoices(...config.mediaChannels.map((c) => ({ name: `${c.minutes}-minute media`, value: c.channelId })))
+        )
+    ),
 
   async execute(interaction) {
     if (!isStaff(interaction.member)) {
@@ -20,8 +31,8 @@ module.exports = {
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
     const sub = interaction.options.getSubcommand();
-    const target = { verify: "verify", roles: "roles", media: "media" }[sub];
-    const channel = await interaction.client.channels.fetch(config.channels[target]).catch(() => null);
+    const channelId = sub === "media" ? interaction.options.getString("channel") : config.channels[sub];
+    const channel = await interaction.client.channels.fetch(channelId).catch(() => null);
     if (!channel?.isTextBased()) return interaction.editReply("I can't find or see that channel. Check config.json and my permissions.");
 
     try {
@@ -30,7 +41,7 @@ module.exports = {
       } else if (sub === "roles") {
         await channel.send(roleMenu.buildPanel());
       } else {
-        const msg = await channel.send(mediaPurge.buildNotice());
+        const msg = await channel.send(mediaPurge.buildNotice(channelId));
         await msg.pin().catch(async () => {
           await interaction.followUp({
             content: "⚠️ Posted, but I couldn't pin it. Without a pin it will be deleted with everything else. Give me Pin Messages, then pin it by hand.",

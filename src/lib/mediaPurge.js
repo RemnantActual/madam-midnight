@@ -1,7 +1,8 @@
 const config = require("../config");
 const { COLORS, embed } = require("./embeds");
 
-const LIFETIME_MS = config.mediaPurge.minutes * 60 * 1000;
+// channelId -> lifetime in ms, from config.mediaChannels
+const LIFETIMES = new Map(config.mediaChannels.map((c) => [c.channelId, c.minutes * 60 * 1000]));
 const SWEEP_MS = 60 * 1000;
 const BULK_LIMIT_MS = 14 * 24 * 60 * 60 * 1000 - 60 * 1000; // bulkDelete refuses messages older than 14 days
 
@@ -9,7 +10,7 @@ const timers = new Map(); // messageId -> timeout
 const botDeleting = new Set(); // ids the bot is deleting; the delete log skips these
 
 function isMediaChannel(channelId) {
-  return channelId === config.channels.media;
+  return LIFETIMES.has(channelId);
 }
 
 function isBotDeletion(messageId) {
@@ -21,11 +22,16 @@ function markDeleting(ids) {
   setTimeout(() => ids.forEach((id) => botDeleting.delete(id)), 30 * 1000);
 }
 
-function buildNotice() {
+function minutesLabel(minutes) {
+  return `${minutes} minute${minutes === 1 ? "" : "s"}`;
+}
+
+function buildNotice(channelId) {
+  const minutes = config.mediaChannels.find((c) => c.channelId === channelId).minutes;
   const e = embed(COLORS.warn)
-    .setTitle("⏳ 5-Minute Media")
+    .setTitle(`⏳ ${minutes}-Minute Media`)
     .setDescription(
-      `**EVERY message in this channel is automatically deleted after ${config.mediaPurge.minutes} minutes.**\n\nThat includes pictures, videos, links and text, no exceptions. Don't post anything you want to keep.`
+      `**EVERY message in this channel is automatically deleted after ${minutesLabel(minutes)}.**\n\nThat includes pictures, videos, links and text, no exceptions. Don't post anything you want to keep.`
     );
   return { embeds: [e] };
 }
@@ -42,14 +48,15 @@ async function deleteOne(channel, id) {
 }
 
 function schedule(message) {
-  if (!isMediaChannel(message.channelId) || message.pinned || timers.has(message.id)) return;
-  const delay = Math.max(0, message.createdTimestamp + LIFETIME_MS - Date.now());
+  const lifetime = LIFETIMES.get(message.channelId);
+  if (lifetime === undefined || message.pinned || timers.has(message.id)) return;
+  const delay = Math.max(0, message.createdTimestamp + lifetime - Date.now());
   timers.set(message.id, setTimeout(() => deleteOne(message.channel, message.id).catch(() => {}), delay));
 }
 
-// Walk the whole channel: delete anything past its lifetime, schedule the rest.
-async function sweep(client) {
-  const channel = await client.channels.fetch(config.channels.media).catch(() => null);
+// Walk one channel: delete anything past its lifetime, schedule the rest.
+async function sweepChannel(client, channelId, lifetime) {
+  const channel = await client.channels.fetch(channelId).catch(() => null);
   if (!channel?.isTextBased()) return;
 
   const now = Date.now();
@@ -61,8 +68,9 @@ async function sweep(client) {
     if (batch.size === 0) break;
     for (const msg of batch.values()) {
       if (msg.pinned) continue;
-      if (now - msg.createdTimestamp < LIFETIME_MS) schedule(msg);
-      else if (now - msg.createdTimestamp < BULK_LIMIT_MS) expiredBulk.push(msg.id);
+      const age = now - msg.createdTimestamp;
+      if (age < lifetime) schedule(msg);
+      else if (age < BULK_LIMIT_MS) expiredBulk.push(msg.id);
       else expiredOld.push(msg.id);
     }
     before = batch.last().id;
@@ -86,7 +94,11 @@ async function sweep(client) {
 }
 
 function start(client) {
-  const run = () => sweep(client).catch((err) => console.error("Media sweep error:", err.message));
+  const run = () => {
+    for (const [channelId, lifetime] of LIFETIMES) {
+      sweepChannel(client, channelId, lifetime).catch((err) => console.error(`Media sweep error in ${channelId}:`, err.message));
+    }
+  };
   run();
   setInterval(run, SWEEP_MS);
 }

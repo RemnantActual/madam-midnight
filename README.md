@@ -3,7 +3,7 @@
 The Discord bot for **Midnight Temptations**, an 18+ community. It handles four jobs:
 - ID-based age verification in private staff threads
 - DM Status and Dynamic Role picker menus
-- a media channel that deletes every message after 5 minutes
+- media channels that delete every message after a set time (5 minutes and 1 minute)
 - server logs
 
 ## Setup
@@ -36,11 +36,11 @@ The Discord bot for **Midnight Temptations**, an 18+ community. It handles four 
 7. **Post the panels.** Run each of these once, as Owner or Staff:
    - `/setup verify`
    - `/setup roles`
-   - `/setup media`
+   - `/setup media` (once per media channel: pick 5-minute or 1-minute)
 
 All channel and role IDs live in `config.json`. So do:
 - `verification.threadDeleteHours`: how long a closed verification thread stays before it is deleted
-- `mediaPurge.minutes`
+- `mediaChannels`: each media channel and its minutes
 
 ## How verification works
 
@@ -66,4 +66,4 @@ The bot logs these events:
 - message edits and deletes, including bulk deletes
 - role and nickname changes
 
-Messages inside verification threads are **never** logged. The 5-minute media channel's automatic deletions aren't logged either.
+Messages inside verification threads are **never** logged. The media channels' automatic deletions aren't logged either.

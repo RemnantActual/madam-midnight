@@ -11,7 +11,6 @@
   "channels": {
     "verify": "1578202392220934255",
     "roles": "1578211284686602310",
-    "media": "1578255810847318068",
     "serverLog": "1578210611966513282",
     "ticketLog": "1578223270019211264"
   },
@@ -56,9 +55,16 @@
   "verification": {
     "threadDeleteHours": 24
   },
-  "mediaPurge": {
-    "minutes": 5
-  },
+  "mediaChannels": [
+    {
+      "channelId": "1578255810847318068",
+      "minutes": 5
+    },
+    {
+      "channelId": "1578263169816854610",
+      "minutes": 1
+    }
+  ],
   "messageLog": {
     "retentionDays": 14
   }
