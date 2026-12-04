@@ -108,7 +108,12 @@ function kinkyEmbed() {
         "**How the menus work:** each menu replaces your picks *in that menu*, so select everything you want from it each time. Clearing a menu removes those roles."
       ].join("\n")
     )
-    .addFields({ name: "Play Status (one at a time)", value: clip(play) });
+    .addFields({
+      name: "Play Status (one at a time, last menu)",
+      value: clip(`${play}
+
+🗝️ Typing **obsidian** in any chat does the same as picking Blackout.`)
+    });
 }
 
 // One message per 5 menus. The first carries the embed.

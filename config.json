@@ -274,50 +274,6 @@
     "sub": "1578167027648954549"
   },
   "kinkyMenus": {
-    "play": {
-      "title": "Play Status",
-      "placeholder": "Set your play status",
-      "multi": false,
-      "options": [
-        {
-          "label": "Red",
-          "emoji": "🔴",
-          "roleId": "1578285569929379881",
-          "description": "Stop everything immediately. No staff intervention needed."
-        },
-        {
-          "label": "Yellow",
-          "emoji": "🟡",
-          "roleId": "1578291623081541664",
-          "description": "Slow down the current interaction and check in."
-        },
-        {
-          "label": "Green",
-          "emoji": "🟢",
-          "roleId": "1578285232459616307",
-          "description": "Good to engage in play."
-        },
-        {
-          "label": "Blackout",
-          "emoji": "⚫",
-          "roleId": "1578291951554400306",
-          "description": "Emergency; staff intervention needed.",
-          "blackout": true
-        },
-        {
-          "label": "Freeze",
-          "emoji": "🧊",
-          "roleId": "1578292115245637702",
-          "description": "Pause the current interaction and check in."
-        },
-        {
-          "label": "Sanctuary",
-          "emoji": "🕊️",
-          "roleId": "1578292434117333014",
-          "description": "Needs aftercare immediately."
-        }
-      ]
-    },
     "domType": {
       "title": "Dom Type",
       "placeholder": "Dom Types (Dom / Switch only, pick any)",
@@ -745,6 +701,50 @@
         {
           "label": "Sub",
           "roleId": "1578329097912848394"
+        }
+      ]
+    },
+    "play": {
+      "title": "Play Status",
+      "placeholder": "Set your play status",
+      "multi": false,
+      "options": [
+        {
+          "label": "Red",
+          "emoji": "🔴",
+          "roleId": "1578285569929379881",
+          "description": "Stop everything immediately. No staff intervention needed."
+        },
+        {
+          "label": "Yellow",
+          "emoji": "🟡",
+          "roleId": "1578291623081541664",
+          "description": "Slow down the current interaction and check in."
+        },
+        {
+          "label": "Green",
+          "emoji": "🟢",
+          "roleId": "1578285232459616307",
+          "description": "Good to engage in play."
+        },
+        {
+          "label": "Blackout",
+          "emoji": "⚫",
+          "roleId": "1578291951554400306",
+          "description": "Emergency; staff intervention needed.",
+          "blackout": true
+        },
+        {
+          "label": "Freeze",
+          "emoji": "🧊",
+          "roleId": "1578292115245637702",
+          "description": "Pause the current interaction and check in."
+        },
+        {
+          "label": "Sanctuary",
+          "emoji": "🕊️",
+          "roleId": "1578292434117333014",
+          "description": "Needs aftercare immediately."
         }
       ]
     }
