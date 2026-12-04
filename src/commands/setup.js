@@ -18,8 +18,8 @@ module.exports = {
         .addStringOption((o) =>
           o
             .setName("channel")
-            .setDescription("Which media channel")
-            .setRequired(true)
+            .setDescription("Which media channel (defaults to the one you run this in)")
+            .setRequired(false)
             .addChoices(...config.mediaChannels.map((c) => ({ name: `${c.minutes}-minute media`, value: c.channelId })))
         )
     ),
@@ -31,7 +31,13 @@ module.exports = {
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
     const sub = interaction.options.getSubcommand();
-    const channelId = sub === "media" ? interaction.options.getString("channel") : config.channels[sub];
+    let channelId = config.channels[sub];
+    if (sub === "media") {
+      channelId = interaction.options.getString("channel") || interaction.channelId;
+      if (!mediaPurge.isMediaChannel(channelId)) {
+        return interaction.editReply("Pick a media channel in the `channel` option, or run this inside one of the media channels.");
+      }
+    }
     const channel = await interaction.client.channels.fetch(channelId).catch(() => null);
     if (!channel?.isTextBased()) return interaction.editReply("I can't find or see that channel. Check config.json and my permissions.");
 
