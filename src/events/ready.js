@@ -1,6 +1,7 @@
 const verification = require("../lib/verification");
 const mediaPurge = require("../lib/mediaPurge");
 const voiceSessions = require("../lib/voiceSessions");
+const messageStore = require("../lib/messageStore");
 
 module.exports = {
   name: "clientReady",
@@ -10,5 +11,6 @@ module.exports = {
     voiceSessions.seed(client);
     verification.startSweep(client);
     mediaPurge.start(client);
+    messageStore.startPrune();
   }
 };

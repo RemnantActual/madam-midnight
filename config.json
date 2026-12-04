@@ -20,21 +20,46 @@
       "title": "DM Status",
       "placeholder": "Choose your DM status",
       "options": [
-        { "label": "DMs Open", "roleId": "1578166589751173264" },
-        { "label": "Ask to DM", "roleId": "1578166619534790838" },
-        { "label": "DMs Closed", "roleId": "1578166638115688611" }
+        {
+          "label": "DMs Open",
+          "roleId": "1578166589751173264"
+        },
+        {
+          "label": "Ask to DM",
+          "roleId": "1578166619534790838"
+        },
+        {
+          "label": "DMs Closed",
+          "roleId": "1578166638115688611"
+        }
       ]
     },
     "dynamic": {
       "title": "Dynamic Role",
       "placeholder": "Choose your dynamic",
       "options": [
-        { "label": "Dom", "roleId": "1578166987690082344" },
-        { "label": "Switch", "roleId": "1578167044380303562" },
-        { "label": "Sub", "roleId": "1578167027648954549" }
+        {
+          "label": "Dom",
+          "roleId": "1578166987690082344"
+        },
+        {
+          "label": "Switch",
+          "roleId": "1578167044380303562"
+        },
+        {
+          "label": "Sub",
+          "roleId": "1578167027648954549"
+        }
       ]
     }
   },
-  "verification": { "threadDeleteHours": 24 },
-  "mediaPurge": { "minutes": 5 }
+  "verification": {
+    "threadDeleteHours": 24
+  },
+  "mediaPurge": {
+    "minutes": 5
+  },
+  "messageLog": {
+    "retentionDays": 14
+  }
 }

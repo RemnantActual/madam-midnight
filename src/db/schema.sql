@@ -12,3 +12,17 @@ CREATE TABLE IF NOT EXISTS verification_tickets (
 );
 CREATE INDEX IF NOT EXISTS idx_vt_user_status ON verification_tickets (user_id, status);
 CREATE INDEX IF NOT EXISTS idx_vt_delete_at ON verification_tickets (delete_at);
+
+-- Copies of recent messages so edit/delete logs can show content even after
+-- a restart (Discord only sends the id of a deleted message). Never holds
+-- anything from verification threads; pruned after messageLog.retentionDays.
+CREATE TABLE IF NOT EXISTS message_cache (
+  id TEXT PRIMARY KEY,
+  channel_id TEXT NOT NULL,
+  author_id TEXT NOT NULL,
+  author_tag TEXT NOT NULL,
+  content TEXT,
+  attachments TEXT, -- comma-separated file names, never URLs
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_mc_created ON message_cache (created_at);

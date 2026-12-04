@@ -1,21 +1,29 @@
 const { COLORS, embed, clip } = require("../lib/embeds");
 const { sendLog } = require("../lib/logChannels");
-const { skipMessage } = require("../lib/messageLogGuard");
+const { skipMessage, snapshot } = require("../lib/messageLogGuard");
+const messageStore = require("../lib/messageStore");
 
 module.exports = {
   name: "messageDeleteBulk",
   async execute(messages, channel, client) {
-    const kept = [...messages.values()].filter((m) => !skipMessage(m)).sort((a, b) => a.createdTimestamp - b.createdTimestamp);
-    if (kept.length === 0) return;
+    const lines = [];
+    const sorted = [...messages.values()].sort((a, b) => (BigInt(a.id) < BigInt(b.id) ? -1 : 1));
+    for (const m of sorted) {
+      const snap = snapshot(m);
+      messageStore.remove(m.id);
+      if (skipMessage(m, snap)) continue;
+      lines.push(
+        snap
+          ? `• **${snap.authorTag}**: ${(snap.content || (snap.attachments ? `[${snap.attachments}]` : "*(no text)*")).replace(/\n/g, " ").slice(0, 150)}`
+          : "• *(content unknown)*"
+      );
+    }
+    if (lines.length === 0) return;
 
-    const lines = kept.map((m) =>
-      m.partial || !m.author ? `• *(not cached)*` : `• **${m.author.tag}**: ${(m.content || "*(no text)*").replace(/\n/g, " ").slice(0, 150)}`
-    );
     await sendLog(
       client,
       "serverLog",
-      embed(COLORS.bad)
-        .setDescription(`🧹 **${kept.length}** messages bulk-deleted in ${channel}\n\n${clip(lines.join("\n"), 3800)}`)
+      embed(COLORS.bad).setDescription(`🧹 **${lines.length}** messages bulk-deleted in ${channel}\n\n${clip(lines.join("\n"), 3800)}`)
     );
   }
 };
