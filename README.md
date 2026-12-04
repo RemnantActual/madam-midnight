@@ -2,7 +2,7 @@
 
 The Discord bot for **Midnight Temptations**, an 18+ community. It handles four jobs:
 - ID-based age verification in private staff threads
-- DM Status and Dynamic Role picker menus
+- self-role picker menus: DM Status, Gender Identity, Pronouns, Age Range, Sexuality, Relationship Status (plus open/closed dynamic), Timezone, Pings and Dynamic Role
 - media channels that delete every message after a set time (5 minutes and 1 minute)
 - private support tickets with `/gethelp`
 - server logs
@@ -17,7 +17,7 @@ The Discord bot for **Midnight Temptations**, an 18+ community. It handles four 
    - Manage Messages (the media purge and pinning the notice), Read Message History, Embed Links
    - Kick Members, Ban Members, View Audit Log
    - Mention @everyone, @here and All Roles, so the Owner and Staff pings can add those members to private verification threads. Making those two roles mentionable works too.
-3. **Role order.** Move the bot's role **above** every role it hands out: Unverified, Verified, the three divider roles, and the six DM Status and Dynamic Role options.
+3. **Role order.** Move the bot's role **above** every role it hands out: Unverified, Verified, every divider role, and every option in the role menus.
 4. **Channel permissions**
    - **Verification channel:** Unverified can see it and use the button, but **cannot send messages**. Owner and Staff can see it.
    - **Roles channel:** only Verified members can see it.
@@ -36,7 +36,7 @@ The Discord bot for **Midnight Temptations**, an 18+ community. It handles four 
    Then start the bot with `bot.bat`, or with `npm run pm2:start`.
 7. **Post the panels.** Run each of these once, as Owner or Staff:
    - `/setup verify`
-   - `/setup roles`
+   - `/setup roles` (posts 2 messages, since Discord allows 5 menus per message. After changing menus in `config.json`, delete the old panel messages and run it again.)
    - `/setup media` (once per media channel: pick 5-minute or 1-minute)
 
 All channel and role IDs live in `config.json`. So do:
@@ -47,7 +47,7 @@ All channel and role IDs live in `config.json`. So do:
 
 1. **Joining.** A new member gets **UNVERIFIED (DNI)** and the Verification Status divider.
 2. **VERIFY.** Pressing VERIFY opens a private thread with the member, Owner and Staff. One thread per member: pressing VERIFY again links back to the open thread.
-3. **ACCEPT.** Owner, Staff or an admin presses ACCEPT. The member gets **VERIFIED** and the DM Status and Dynamic Role dividers, and loses UNVERIFIED.
+3. **ACCEPT.** Owner, Staff or an admin presses ACCEPT. The member gets **VERIFIED** and every divider in `roles.verifiedDividers`, and loses UNVERIFIED. Each time the bot starts, it also gives any missing dividers to members who are already verified.
 4. **DENY.** DENY offers three actions. Each one asks for a reason, which the member gets by DM.
    - **Retry:** the member can verify again.
    - **Kick:** the member is removed from the server and can rejoin.

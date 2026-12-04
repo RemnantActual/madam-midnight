@@ -2,6 +2,7 @@ const verification = require("../lib/verification");
 const mediaPurge = require("../lib/mediaPurge");
 const voiceSessions = require("../lib/voiceSessions");
 const messageStore = require("../lib/messageStore");
+const dividerBackfill = require("../lib/dividerBackfill");
 
 module.exports = {
   name: "clientReady",
@@ -12,5 +13,6 @@ module.exports = {
     verification.startSweep(client);
     mediaPurge.start(client);
     messageStore.startPrune();
+    dividerBackfill.run(client).catch((err) => console.error("Divider backfill error:", err.message));
   }
 };

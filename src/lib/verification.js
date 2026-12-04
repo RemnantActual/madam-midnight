@@ -222,7 +222,7 @@ async function handleAccept(interaction) {
 
   const reason = `Verified by ${interaction.user.tag} (ticket #${ticket.id})`;
   try {
-    await member.roles.add([config.roles.verified, config.roles.dividerDm, config.roles.dividerDynamic], reason);
+    await member.roles.add([config.roles.verified, ...config.roles.verifiedDividers], reason);
     await member.roles.remove(config.roles.unverified, reason);
   } catch (err) {
     console.error("Could not update roles on accept:", err);

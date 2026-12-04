@@ -5,14 +5,25 @@
     "unverified": "1578201805962223737",
     "verified": "1578201890657927188",
     "dividerVerification": "1578201701712924833",
-    "dividerDm": "1578166517814534327",
-    "dividerDynamic": "1578166889278873740"
+    "verifiedDividers": [
+      "1578166517814534327",
+      "1578166889278873740",
+      "1578285057989283840",
+      "1578293556169408593",
+      "1578293649806991431",
+      "1578293822369038447",
+      "1578293866380009484",
+      "1578293919693672528",
+      "1578295855272693891",
+      "1578297754575183974"
+    ]
   },
   "channels": {
     "verify": "1578202392220934255",
     "roles": "1578211284686602310",
     "serverLog": "1578210611966513282",
-    "ticketLog": "1578223270019211264"
+    "ticketLog": "1578223270019211264",
+    "kinkyRoles": "1578213896139837690"
   },
   "roleMenus": {
     "dm": {
@@ -32,6 +43,200 @@
           "roleId": "1578166638115688611"
         }
       ]
+    },
+    "gender": {
+      "title": "Gender Identity",
+      "placeholder": "Choose your gender identity",
+      "options": [
+        {
+          "label": "Genderfluid",
+          "roleId": "1578293584501674036"
+        },
+        {
+          "label": "Trans",
+          "roleId": "1578293726202175611"
+        },
+        {
+          "label": "Non-binary",
+          "roleId": "1578293859274719232"
+        },
+        {
+          "label": "Female",
+          "roleId": "1578293994390290555"
+        },
+        {
+          "label": "Male",
+          "roleId": "1578294040200351756"
+        }
+      ]
+    },
+    "pronouns": {
+      "title": "Pronouns",
+      "placeholder": "Choose your pronouns",
+      "options": [
+        {
+          "label": "He/Him",
+          "roleId": "1578294386557452298"
+        },
+        {
+          "label": "She/Her",
+          "roleId": "1578294554669355199"
+        },
+        {
+          "label": "They/Them",
+          "roleId": "1578294623854526564"
+        },
+        {
+          "label": "Any/All",
+          "roleId": "1578294771837964380"
+        }
+      ]
+    },
+    "age": {
+      "title": "Age Range",
+      "placeholder": "Choose your age range",
+      "options": [
+        {
+          "label": "21-25",
+          "roleId": "1578294932760821782"
+        },
+        {
+          "label": "26-30",
+          "roleId": "1578295041376526366"
+        },
+        {
+          "label": "31-35",
+          "roleId": "1578295167876730880"
+        },
+        {
+          "label": "35+",
+          "roleId": "1578295218338398208"
+        }
+      ]
+    },
+    "sexuality": {
+      "title": "Sexuality",
+      "placeholder": "Choose your sexuality",
+      "options": [
+        {
+          "label": "Straight",
+          "roleId": "1578295506176712755"
+        },
+        {
+          "label": "Gay",
+          "roleId": "1578295597037789355"
+        },
+        {
+          "label": "Lesbian",
+          "roleId": "1578295643380776970"
+        },
+        {
+          "label": "Bisexual",
+          "roleId": "1578295713954140230"
+        },
+        {
+          "label": "Pansexual",
+          "roleId": "1578295751488970885"
+        },
+        {
+          "label": "Asexual",
+          "roleId": "1578295802546102384"
+        },
+        {
+          "label": "Queer",
+          "roleId": "1578295889833885787"
+        }
+      ]
+    },
+    "relationship": {
+      "title": "Relationship Status",
+      "placeholder": "Choose your relationship status",
+      "options": [
+        {
+          "label": "Single",
+          "roleId": "1578296118792552478"
+        },
+        {
+          "label": "Taken",
+          "roleId": "1578296397214519417"
+        },
+        {
+          "label": "Looking for a Dominant",
+          "roleId": "1578296449232543815"
+        },
+        {
+          "label": "Looking for a Submissive",
+          "roleId": "1578296594195943486"
+        }
+      ]
+    },
+    "relationshipType": {
+      "title": "Relationship Status: Dynamic type",
+      "placeholder": "Open or closed dynamic? (optional add-on)",
+      "options": [
+        {
+          "label": "Open Dynamic",
+          "roleId": "1578296510498607165"
+        },
+        {
+          "label": "Closed Dynamic",
+          "roleId": "1578296674323791943"
+        }
+      ]
+    },
+    "timezone": {
+      "title": "Timezone",
+      "placeholder": "Choose your timezone",
+      "options": [
+        {
+          "label": "Eastern Time",
+          "roleId": "1578297075815288843"
+        },
+        {
+          "label": "Pacific Time",
+          "roleId": "1578297140059578439"
+        },
+        {
+          "label": "Central Time",
+          "roleId": "1578297183566831637"
+        },
+        {
+          "label": "Mountain Time",
+          "roleId": "1578297571296677898"
+        }
+      ]
+    },
+    "pings": {
+      "title": "Pings",
+      "placeholder": "Choose which pings you want (pick any)",
+      "multi": true,
+      "options": [
+        {
+          "label": "VC Ping",
+          "roleId": "1578297972104503387"
+        },
+        {
+          "label": "Bumper Ping",
+          "roleId": "1578298053499158639"
+        },
+        {
+          "label": "Welcomer Ping",
+          "roleId": "1578298141814554655"
+        },
+        {
+          "label": "Movie Night Ping",
+          "roleId": "1578298217123155978"
+        },
+        {
+          "label": "Dead Chat Ping",
+          "roleId": "1578298420341514253"
+        }
+      ]
+    },
+    "play": {
+      "title": "Play Status",
+      "placeholder": "Choose your play status",
+      "options": []
     },
     "dynamic": {
       "title": "Dynamic Role",

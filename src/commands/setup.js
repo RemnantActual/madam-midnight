@@ -45,7 +45,7 @@ module.exports = {
       if (sub === "verify") {
         await channel.send(verification.buildPanel());
       } else if (sub === "roles") {
-        await channel.send(roleMenu.buildPanel());
+        for (const panel of roleMenu.buildPanels()) await channel.send(panel);
       } else {
         const msg = await channel.send(mediaPurge.buildNotice(channelId));
         await msg.pin().catch(async () => {
