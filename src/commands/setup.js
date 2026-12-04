@@ -10,7 +10,8 @@ module.exports = {
     .setName("setup")
     .setDescription("Post one of the bot's panels (staff only).")
     .addSubcommand((s) => s.setName("verify").setDescription("Post the verification panel with the VERIFY button."))
-    .addSubcommand((s) => s.setName("roles").setDescription("Post the DM Status / Dynamic Role menus."))
+    .addSubcommand((s) => s.setName("roles").setDescription("Post the main role menus."))
+    .addSubcommand((s) => s.setName("kinky").setDescription("Post the kinky role menus in the kinky roles channel."))
     .addSubcommand((s) =>
       s
         .setName("media")
@@ -31,7 +32,7 @@ module.exports = {
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
     const sub = interaction.options.getSubcommand();
-    let channelId = config.channels[sub];
+    let channelId = sub === "kinky" ? config.channels.kinkyRoles : config.channels[sub];
     if (sub === "media") {
       channelId = interaction.options.getString("channel") || interaction.channelId;
       if (!mediaPurge.isMediaChannel(channelId)) {
@@ -45,7 +46,9 @@ module.exports = {
       if (sub === "verify") {
         await channel.send(verification.buildPanel());
       } else if (sub === "roles") {
-        for (const panel of roleMenu.buildPanels()) await channel.send(panel);
+        for (const panel of roleMenu.buildPanels("main")) await channel.send(panel);
+      } else if (sub === "kinky") {
+        for (const panel of roleMenu.buildPanels("kinky")) await channel.send(panel);
       } else {
         const msg = await channel.send(mediaPurge.buildNotice(channelId));
         await msg.pin().catch(async () => {

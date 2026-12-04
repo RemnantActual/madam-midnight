@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS support_tickets (
   channel_id TEXT NOT NULL, -- where /gethelp was used
   thread_id TEXT,
   topic TEXT,
+  kind TEXT NOT NULL DEFAULT 'support', -- support | blackout
   status TEXT NOT NULL DEFAULT 'open', -- open | closed
   opened_at INTEGER NOT NULL,
   closed_by TEXT,

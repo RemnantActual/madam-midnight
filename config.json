@@ -233,11 +233,6 @@
         }
       ]
     },
-    "play": {
-      "title": "Play Status",
-      "placeholder": "Choose your play status",
-      "options": []
-    },
     "dynamic": {
       "title": "Dynamic Role",
       "placeholder": "Choose your dynamic",
@@ -272,5 +267,486 @@
   ],
   "messageLog": {
     "retentionDays": 14
+  },
+  "dynamicKeys": {
+    "dom": "1578166987690082344",
+    "switch": "1578167044380303562",
+    "sub": "1578167027648954549"
+  },
+  "kinkyMenus": {
+    "play": {
+      "title": "Play Status",
+      "placeholder": "Set your play status",
+      "multi": false,
+      "options": [
+        {
+          "label": "Red",
+          "emoji": "🔴",
+          "roleId": "1578285569929379881",
+          "description": "Stop everything immediately. No staff intervention needed."
+        },
+        {
+          "label": "Yellow",
+          "emoji": "🟡",
+          "roleId": "1578291623081541664",
+          "description": "Slow down the current interaction and check in."
+        },
+        {
+          "label": "Green",
+          "emoji": "🟢",
+          "roleId": "1578285232459616307",
+          "description": "Good to engage in play."
+        },
+        {
+          "label": "Blackout",
+          "emoji": "⚫",
+          "roleId": "1578291951554400306",
+          "description": "Emergency; staff intervention needed.",
+          "blackout": true
+        },
+        {
+          "label": "Freeze",
+          "emoji": "🧊",
+          "roleId": "1578292115245637702",
+          "description": "Pause the current interaction and check in."
+        },
+        {
+          "label": "Sanctuary",
+          "emoji": "🕊️",
+          "roleId": "1578292434117333014",
+          "description": "Needs aftercare immediately."
+        }
+      ]
+    },
+    "domType": {
+      "title": "Dom Type",
+      "placeholder": "Dom Types (Dom / Switch only, pick any)",
+      "multi": true,
+      "divider": "1578306277870805082",
+      "requires": [
+        "dom",
+        "switch"
+      ],
+      "options": [
+        {
+          "label": "Soft Dom",
+          "roleId": "1578306623301222400"
+        },
+        {
+          "label": "Hard Dom",
+          "roleId": "1578306855464345710"
+        },
+        {
+          "label": "Daddy/Mommy Dom",
+          "roleId": "1578306920371060759"
+        },
+        {
+          "label": "Master/Mistress",
+          "roleId": "1578307081688060007"
+        },
+        {
+          "label": "Pleasure Dom",
+          "roleId": "1578307188877955143"
+        },
+        {
+          "label": "Sadist",
+          "roleId": "1578307230648893551"
+        },
+        {
+          "label": "Primal Dom",
+          "roleId": "1578307272558248006"
+        },
+        {
+          "label": "Brat Tamer",
+          "roleId": "1578307318905446490"
+        },
+        {
+          "label": "Service Dom / Top",
+          "roleId": "1578307395497754654"
+        },
+        {
+          "label": "Rigger / Rope Top",
+          "roleId": "1578307485914108004"
+        },
+        {
+          "label": "Pet Owner/Handler",
+          "roleId": "1578307568235843626"
+        }
+      ]
+    },
+    "subType": {
+      "title": "Sub Type",
+      "placeholder": "Sub Types (Sub / Switch only, pick any)",
+      "multi": true,
+      "divider": "1578306376462106705",
+      "requires": [
+        "sub",
+        "switch"
+      ],
+      "options": [
+        {
+          "label": "Service Sub",
+          "roleId": "1578313164653731901"
+        },
+        {
+          "label": "Brat",
+          "roleId": "1578313305875816509"
+        },
+        {
+          "label": "Little/Middle",
+          "roleId": "1578313380786077758"
+        },
+        {
+          "label": "Pet",
+          "roleId": "1578313438315286538"
+        },
+        {
+          "label": "Masochist",
+          "roleId": "1578313472179966065"
+        },
+        {
+          "label": "Rope Bunny",
+          "roleId": "1578313544536166430"
+        },
+        {
+          "label": "Slave/TPE",
+          "roleId": "1578313602761367583"
+        },
+        {
+          "label": "Princess Sub",
+          "roleId": "1578313657815662662"
+        },
+        {
+          "label": "Bedroom-only Sub",
+          "roleId": "1578313697267556414"
+        },
+        {
+          "label": "Prey Sub",
+          "roleId": "1578318597359534263"
+        }
+      ]
+    },
+    "kinks": {
+      "title": "Kinks",
+      "placeholder": "Kinks",
+      "multi": true,
+      "divider": "1578306520582594580",
+      "swapWith": "limits",
+      "options": [
+        {
+          "label": "Sensation Play",
+          "roleId": "1578316129514950748"
+        },
+        {
+          "label": "Orgasm Control",
+          "roleId": "1578316271450329210"
+        },
+        {
+          "label": "Free Use",
+          "roleId": "1578316356619735091"
+        },
+        {
+          "label": "Temperature Play (Ice)",
+          "roleId": "1578316513209884713"
+        },
+        {
+          "label": "Temperature Play (Warm Wax)",
+          "roleId": "1578316686929559682"
+        },
+        {
+          "label": "Sensory Deprivation",
+          "roleId": "1578316813182439434"
+        },
+        {
+          "label": "Impact Play",
+          "roleId": "1578316934708207728"
+        },
+        {
+          "label": "Sensory Play",
+          "roleId": "1578317323566321756"
+        },
+        {
+          "label": "Praise",
+          "roleId": "1578317117399375954"
+        },
+        {
+          "label": "Degradation",
+          "roleId": "1578317773686448249"
+        },
+        {
+          "label": "Humiliation",
+          "roleId": "1578317931131969536"
+        },
+        {
+          "label": "CNC",
+          "roleId": "1578318288478539806"
+        },
+        {
+          "label": "Edging",
+          "roleId": "1578318965061718136"
+        },
+        {
+          "label": "Forced Orgasm",
+          "roleId": "1578319107688763512"
+        },
+        {
+          "label": "Overstimulation",
+          "roleId": "1578319543221227602"
+        },
+        {
+          "label": "Bimbofication",
+          "roleId": "1578319684057440287"
+        },
+        {
+          "label": "Objectification",
+          "roleId": "1578319789787451422"
+        },
+        {
+          "label": "Pet Play",
+          "roleId": "1578320116909735956"
+        },
+        {
+          "label": "Bondage",
+          "roleId": "1578320326540927077"
+        },
+        {
+          "label": "Size",
+          "roleId": "1578320737855602698"
+        },
+        {
+          "label": "Breeding",
+          "roleId": "1578321070820302878"
+        },
+        {
+          "label": "Scent",
+          "roleId": "1578321158292504616"
+        },
+        {
+          "label": "Voice",
+          "roleId": "1578321298629722223"
+        },
+        {
+          "label": "Voyeurism",
+          "roleId": "1578321519233470534"
+        },
+        {
+          "label": "Exhibitionism",
+          "roleId": "1578321569921376358"
+        },
+        {
+          "label": "Breath Play",
+          "roleId": "1578321868736172144"
+        },
+        {
+          "label": "Weapon Play",
+          "roleId": "1578321940454572143"
+        },
+        {
+          "label": "Blood Play",
+          "roleId": "1578322035464208424"
+        },
+        {
+          "label": "Needle Play",
+          "roleId": "1578322130251161683"
+        },
+        {
+          "label": "Primal Play",
+          "roleId": "1578322231883202641"
+        },
+        {
+          "label": "Fisting",
+          "roleId": "1578322497307283557"
+        },
+        {
+          "label": "Lactation",
+          "roleId": "1578323228055838790"
+        },
+        {
+          "label": "Cockwarming",
+          "roleId": "1578324056686465055"
+        },
+        {
+          "label": "Pegging",
+          "roleId": "1578325778385608704"
+        }
+      ]
+    },
+    "limits": {
+      "title": "Limits",
+      "placeholder": "Limits",
+      "multi": true,
+      "divider": "1578306578493472798",
+      "swapWith": "kinks",
+      "options": [
+        {
+          "label": "Sensation Play",
+          "roleId": "1578324469339005100"
+        },
+        {
+          "label": "Orgasm Control",
+          "roleId": "1578324528327692340"
+        },
+        {
+          "label": "Free Use",
+          "roleId": "1578324557306011718"
+        },
+        {
+          "label": "Temperature Play (Ice)",
+          "roleId": "1578324600721383484"
+        },
+        {
+          "label": "Temperature Play (Warm Wax)",
+          "roleId": "1578324631855824926"
+        },
+        {
+          "label": "Sensory Deprivation",
+          "roleId": "1578324771681345587"
+        },
+        {
+          "label": "Impact Play",
+          "roleId": "1578324798201794561"
+        },
+        {
+          "label": "Sensory Play",
+          "roleId": "1578324875418804266"
+        },
+        {
+          "label": "Praise",
+          "roleId": "1578324907891105853"
+        },
+        {
+          "label": "Degradation",
+          "roleId": "1578324943341617222"
+        },
+        {
+          "label": "Humiliation",
+          "roleId": "1578324996382531655"
+        },
+        {
+          "label": "CNC",
+          "roleId": "1578325037684101181"
+        },
+        {
+          "label": "Edging",
+          "roleId": "1578325073482227723"
+        },
+        {
+          "label": "Forced Orgasm",
+          "roleId": "1578325101596770324"
+        },
+        {
+          "label": "Overstimulation",
+          "roleId": "1578325135730147328"
+        },
+        {
+          "label": "Bimbofication",
+          "roleId": "1578325170425167892"
+        },
+        {
+          "label": "Objectification",
+          "roleId": "1578325208811573359"
+        },
+        {
+          "label": "Pet Play",
+          "roleId": "1578325242248433774"
+        },
+        {
+          "label": "Bondage",
+          "roleId": "1578325274536185886"
+        },
+        {
+          "label": "Size",
+          "roleId": "1578325304928116788"
+        },
+        {
+          "label": "Breeding",
+          "roleId": "1578325337085837364"
+        },
+        {
+          "label": "Scent",
+          "roleId": "1578325369851748362"
+        },
+        {
+          "label": "Voice",
+          "roleId": "1578325401887838289"
+        },
+        {
+          "label": "Voyeurism",
+          "roleId": "1578325448004345876"
+        },
+        {
+          "label": "Exhibitionism",
+          "roleId": "1578325477351759903"
+        },
+        {
+          "label": "Breath Play",
+          "roleId": "1578325508888854528"
+        },
+        {
+          "label": "Weapon Play",
+          "roleId": "1578325532389408859"
+        },
+        {
+          "label": "Blood Play",
+          "roleId": "1578325555529515128"
+        },
+        {
+          "label": "Needle Play",
+          "roleId": "1578325580326109236"
+        },
+        {
+          "label": "Primal Play",
+          "roleId": "1578325616590192713"
+        },
+        {
+          "label": "Fisting",
+          "roleId": "1578325640812175422"
+        },
+        {
+          "label": "Lactation",
+          "roleId": "1578325690229456936"
+        },
+        {
+          "label": "Cockwarming",
+          "roleId": "1578325721724624968"
+        },
+        {
+          "label": "Pegging",
+          "roleId": "1578325717157154918"
+        }
+      ]
+    },
+    "kinkyPings": {
+      "title": "Kinky Pings",
+      "placeholder": "Kinky pings (pick any)",
+      "multi": true,
+      "divider": "1578326325138161676",
+      "options": [
+        {
+          "label": "Praise Me",
+          "roleId": "1578327550499885207"
+        },
+        {
+          "label": "Aftercare Please",
+          "roleId": "1578327586617167972"
+        },
+        {
+          "label": "Roleplay",
+          "roleId": "1578328107981480078"
+        },
+        {
+          "label": "Event Ping",
+          "roleId": "1578328280052793405"
+        },
+        {
+          "label": "Dom",
+          "roleId": "1578328476627509318"
+        },
+        {
+          "label": "Sub",
+          "roleId": "1578329097912848394"
+        }
+      ]
+    }
   }
 }

@@ -2,10 +2,18 @@ const { AuditLogEvent } = require("discord.js");
 const { COLORS, embed, clip } = require("../lib/embeds");
 const { sendLog } = require("../lib/logChannels");
 const { findRecent } = require("../lib/auditLookup");
+const config = require("../config");
+const roleMenu = require("../lib/roleMenu");
 
 module.exports = {
   name: "guildMemberUpdate",
   async execute(oldMember, newMember, client) {
+    // Dynamic Role changed: drop type roles that no longer match.
+    const dynamicIds = Object.values(config.dynamicKeys);
+    if (oldMember.partial || dynamicIds.some((id) => oldMember.roles.cache.has(id) !== newMember.roles.cache.has(id))) {
+      await roleMenu.removeMismatched(newMember).catch((err) => console.error("Type-role cleanup failed:", err.message));
+    }
+
     if (oldMember.partial) return; // no "before" to compare against
 
     const added = newMember.roles.cache.filter((r) => !oldMember.roles.cache.has(r.id));

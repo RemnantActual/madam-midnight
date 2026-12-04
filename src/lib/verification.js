@@ -63,7 +63,7 @@ function buildPanel() {
         "**How to verify**",
         "1. Press **VERIFY** below. A private thread opens that only you and staff can see.",
         "2. In that thread, send **a photo of your ID** with your **date of birth and face visible**. You may cover everything else (name, address, ID number).",
-        "3. Send **a selfie holding a sheet of paper or your notes app** with **Midnight Temptations** written on it.",
+        "3. Send **a selfie holding a sheet of paper or your notes app** with **Midnight Temptations** ***and*** **today's date** written on it.",
         "4. Wait for a staff member to review. You'll be pinged with the result."
       ].join("\n")
     )
@@ -153,7 +153,7 @@ async function handleStart(interaction) {
           `Welcome ${member}! Please send the following **in this thread**:`,
           "",
           "📷 **1.** A photo of your **ID** with your **date of birth and face visible**. Cover anything else you like.",
-          "🤳 **2.** A **selfie** holding a sheet of paper or your notes app that says **Midnight Temptations**.",
+          "🤳 **2.** A **selfie** holding a sheet of paper or your notes app that says **Midnight Temptations** ***and*** **today's date**.",
           "",
           "Staff will review and press ACCEPT or DENY. Your photos are deleted as soon as a decision is made."
         ].join("\n")
