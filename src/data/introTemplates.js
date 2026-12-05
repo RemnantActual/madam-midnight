@@ -93,7 +93,7 @@ What Are Your Expectations Regarding High Protocol?:
 
 VII. A Little More About You
 
-What Are You Hoping to Find Within Desires Den?:
+What Are You Hoping to Find Within Midnight Desires?:
 Anything Else You’d Like the House to Know?:`;
 
 const sub = `SUBMISSIVE INTRODUCTION
@@ -138,7 +138,7 @@ What Does High Protocol Mean to You?:
 
 VI. A Little More About You
 
-What Are You Hoping to Find Within Desires Den?:
+What Are You Hoping to Find Within Midnight Desires?:
 Anything Else You’d Like the House to Know?:`;
 
 module.exports = { dom, sub, switch: switchTemplate };
