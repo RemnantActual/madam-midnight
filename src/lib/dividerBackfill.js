@@ -20,6 +20,8 @@ async function run(client) {
     }
   }
   console.log(`Divider backfill: ${updated} verified member(s) updated.`);
+
+  await require("./customRoles").syncDivider(guild, members);
 }
 
 module.exports = { run };

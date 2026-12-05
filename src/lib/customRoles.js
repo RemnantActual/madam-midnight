@@ -15,6 +15,7 @@ const q = {
   pendingFor: db.prepare("SELECT * FROM custom_roles WHERE user_id = ? AND status = 'pending' LIMIT 1"),
   ownedBy: db.prepare("SELECT * FROM custom_roles WHERE user_id = ? AND kind = 'new' AND status = 'approved' ORDER BY id DESC LIMIT 1"),
   decide: db.prepare("UPDATE custom_roles SET status = ?, decided_by = ?, reason = ?, role_id = COALESCE(?, role_id) WHERE id = ? AND status = 'pending'"),
+  allApproved: db.prepare("SELECT user_id, role_id FROM custom_roles WHERE kind = 'new' AND status = 'approved' AND role_id IS NOT NULL"),
   markRemoved: db.prepare("UPDATE custom_roles SET status = 'removed' WHERE user_id = ? AND status = 'approved'")
 };
 
@@ -153,16 +154,16 @@ async function approve(interaction, r) {
         if (!role) throw new Error("Their custom role no longer exists.");
         await role.edit({ name: r.name, color: r.color, reason: `Custom role change #${r.id} approved by ${interaction.user.tag}` });
       } else {
-        const anchor = C.anchorRoleId ? guild.roles.cache.get(C.anchorRoleId) : null;
+        const divider = await getDivider(guild);
         role = await guild.roles.create({
           name: r.name,
           color: r.color,
           permissions: [],
           mentionable: false,
-          position: anchor ? anchor.position : undefined, // lands directly below the anchor
+          position: divider ? divider.position : undefined, // lands directly below the divider
           reason: `Custom role #${r.id} for ${member.user.tag}, approved by ${interaction.user.tag}`
         });
-        await member.roles.add(role, "Custom role approved");
+        await member.roles.add(divider ? [role, divider] : [role], "Custom role approved");
       }
     } catch (err) {
       console.error(`Custom role #${r.id} approve failed:`, err);
@@ -210,9 +211,59 @@ async function finishReview(interaction, id, outcome) {
 async function remove(guild, userId, staffUser) {
   const current = await currentRole(guild, userId);
   q.markRemoved.run(userId);
+  if (C.dividerRoleId) {
+    const member = await guild.members.fetch(userId).catch(() => null);
+    await member?.roles.remove(C.dividerRoleId, "Custom role removed").catch(() => {});
+  }
   if (!current) return false;
   await current.role.delete(`Custom role removed by ${staffUser.tag}`).catch(() => {});
   return true;
 }
 
-module.exports = { parseColor, request, handleButton, handleModal, remove };
+// --- Divider -------------------------------------------------------------------
+async function getDivider(guild) {
+  if (!C.dividerRoleId) return null;
+  return guild.roles.cache.get(C.dividerRoleId) || (await guild.roles.fetch(C.dividerRoleId).catch(() => null));
+}
+
+// On startup: every live custom role sits directly under the divider, members
+// with a custom role have the divider, and members without one don't.
+async function syncDivider(guild, members) {
+  const divider = await getDivider(guild);
+  if (!divider) return;
+
+  const owners = new Map(); // userId -> role
+  for (const row of q.allApproved.all()) {
+    const role = guild.roles.cache.get(row.role_id);
+    if (role) owners.set(row.user_id, role);
+  }
+
+  // Every custom role must sit in the block directly below the divider.
+  for (const role of owners.values()) {
+    const d = guild.roles.cache.get(divider.id);
+    if (role.position < d.position && role.position >= d.position - owners.size) continue;
+    const target = role.position > d.position ? d.position : d.position - 1; // either way: just below the divider
+    await role.setPosition(target, { reason: "Custom roles go under the custom role divider" }).catch((err) => console.error(`Moving custom role ${role.name} failed:`, err.message));
+  }
+
+  let added = 0;
+  let removed = 0;
+  for (const member of members.values()) {
+    const has = member.roles.cache.has(divider.id);
+    const owns = owners.has(member.id) && member.roles.cache.has(owners.get(member.id).id);
+    try {
+      if (owns && !has) {
+        await member.roles.add(divider, "Has a custom role");
+        added++;
+      } else if (!owns && has) {
+        await member.roles.remove(divider, "No custom role");
+        removed++;
+      }
+    } catch (err) {
+      console.error(`Custom role divider sync failed for ${member.user.tag}:`, err.message);
+    }
+  }
+  console.log(`Custom role divider: +${added} / -${removed} member(s).`);
+}
+
+module.exports = { parseColor, request, handleButton, handleModal, remove, syncDivider };
