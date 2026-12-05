@@ -2,6 +2,9 @@ const { MessageFlags } = require("discord.js");
 const verification = require("../lib/verification");
 const roleMenu = require("../lib/roleMenu");
 const support = require("../lib/support");
+const introductions = require("../lib/introductions");
+const auctions = require("../lib/auctions");
+const customRoles = require("../lib/customRoles");
 
 module.exports = {
   name: "interactionCreate",
@@ -14,7 +17,12 @@ module.exports = {
       }
       if (interaction.isButton() && interaction.customId.startsWith("ver:")) return await verification.handleButton(interaction);
       if (interaction.isButton() && interaction.customId.startsWith("sup:")) return await support.handleButton(interaction);
+      if (interaction.isButton() && interaction.customId.startsWith("intro:")) return await introductions.handleButton(interaction);
+      if (interaction.isButton() && interaction.customId.startsWith("auc:")) return await auctions.handleButton(interaction);
+      if (interaction.isButton() && interaction.customId.startsWith("crole:")) return await customRoles.handleButton(interaction);
       if (interaction.isModalSubmit() && interaction.customId.startsWith("ver:")) return await verification.handleModal(interaction);
+      if (interaction.isModalSubmit() && interaction.customId.startsWith("auc:")) return await auctions.handleModal(interaction);
+      if (interaction.isModalSubmit() && interaction.customId.startsWith("crole:")) return await customRoles.handleModal(interaction);
       if (interaction.isStringSelectMenu() && roleMenu.isRoleMenu(interaction.customId)) return await roleMenu.handleSelect(interaction);
     } catch (err) {
       // Every dispatch above is "return await" so async errors land here

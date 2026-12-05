@@ -4,6 +4,9 @@ const { isStaff } = require("../lib/permissions");
 const verification = require("../lib/verification");
 const roleMenu = require("../lib/roleMenu");
 const mediaPurge = require("../lib/mediaPurge");
+const introductions = require("../lib/introductions");
+
+const INTRO_KINDS = Object.keys(introductions.KINDS); // dom, sub, switch
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -12,6 +15,9 @@ module.exports = {
     .addSubcommand((s) => s.setName("verify").setDescription("Post the verification panel with the VERIFY button."))
     .addSubcommand((s) => s.setName("roles").setDescription("Post the main role menus."))
     .addSubcommand((s) => s.setName("kinky").setDescription("Post the kinky role menus in the kinky roles channel."))
+    .addSubcommand((s) => s.setName("dom").setDescription("Post and pin the Dominant introduction template in its channel."))
+    .addSubcommand((s) => s.setName("sub").setDescription("Post and pin the Submissive introduction template in its channel."))
+    .addSubcommand((s) => s.setName("switch").setDescription("Post and pin the Switch introduction template in its channel."))
     .addSubcommand((s) =>
       s
         .setName("media")
@@ -33,6 +39,7 @@ module.exports = {
 
     const sub = interaction.options.getSubcommand();
     let channelId = sub === "kinky" ? config.channels.kinkyRoles : config.channels[sub];
+    if (INTRO_KINDS.includes(sub)) channelId = introductions.KINDS[sub].channelId;
     if (sub === "media") {
       channelId = interaction.options.getString("channel") || interaction.channelId;
       if (!mediaPurge.isMediaChannel(channelId)) {
@@ -49,6 +56,11 @@ module.exports = {
         for (const panel of roleMenu.buildPanels("main")) await channel.send(panel);
       } else if (sub === "kinky") {
         for (const panel of roleMenu.buildPanels("kinky")) await channel.send(panel);
+      } else if (INTRO_KINDS.includes(sub)) {
+        const msg = await channel.send(introductions.buildPanel(sub));
+        await msg.pin().catch(async () => {
+          await interaction.followUp({ content: "⚠️ Posted, but I couldn't pin it. Give me Pin Messages, then pin it by hand.", flags: MessageFlags.Ephemeral });
+        });
       } else {
         const msg = await channel.send(mediaPurge.buildNotice(channelId));
         await msg.pin().catch(async () => {

@@ -2,6 +2,8 @@
   "roles": {
     "owner": "1578164263581909072",
     "staff": "1578164995420586125",
+    "manager": "1578272143077146634",
+    "moderator": "1578272741746802698",
     "unverified": "1578201805962223737",
     "verified": "1578201890657927188",
     "dividerVerification": "1578201701712924833",
@@ -23,7 +25,8 @@
     "roles": "1578211284686602310",
     "serverLog": "1578210611966513282",
     "ticketLog": "1578223270019211264",
-    "kinkyRoles": "1578213896139837690"
+    "kinkyRoles": "1578213896139837690",
+    "staff": "1578127707353653248"
   },
   "roleMenus": {
     "dm": {
@@ -747,6 +750,50 @@
           "description": "Needs aftercare immediately."
         }
       ]
+    }
+  },
+  "leveling": {
+    "messageXp": [
+      15,
+      25
+    ],
+    "messageCooldownSec": 60,
+    "voiceXpPerMin": 5,
+    "curveBase": 100,
+    "curveGrowth": 1.25,
+    "graceDays": 7,
+    "decayPercentPerDay": 2,
+    "introBonusXp": 250,
+    "tributesPerLevel": 10,
+    "announceChannel": null
+  },
+  "economy": {
+    "currencyName": "Tributes",
+    "emoji": "🪙"
+  },
+  "auctions": {
+    "channel": null,
+    "antiSnipeSeconds": 120,
+    "defaultIncrement": 10
+  },
+  "customRoles": {
+    "price": 1000,
+    "editPrice": 250,
+    "reviewChannel": "1578127707353653248",
+    "anchorRoleId": null
+  },
+  "introductions": {
+    "dom": {
+      "channelId": "1578213855937691762",
+      "label": "Dominant"
+    },
+    "sub": {
+      "channelId": "1578214774548725831",
+      "label": "Submissive"
+    },
+    "switch": {
+      "channelId": "1578216515990200541",
+      "label": "Switch"
     }
   }
 }

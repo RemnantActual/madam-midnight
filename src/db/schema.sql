@@ -40,3 +40,78 @@ CREATE TABLE IF NOT EXISTS support_tickets (
   closed_at INTEGER
 );
 CREATE INDEX IF NOT EXISTS idx_st_user_status ON support_tickets (user_id, status);
+
+-- Levelling. xp decays after leveling.graceDays without activity;
+-- max_level_rewarded stops tributes being paid twice for the same level.
+CREATE TABLE IF NOT EXISTS levels (
+  user_id TEXT PRIMARY KEY,
+  xp REAL NOT NULL DEFAULT 0,
+  level INTEGER NOT NULL DEFAULT 0,
+  last_active INTEGER NOT NULL,
+  last_decay_at INTEGER,
+  max_level_rewarded INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_levels_active ON levels (last_active);
+
+-- Tributes never decay. Every change is recorded in tribute_log.
+CREATE TABLE IF NOT EXISTS wallets (
+  user_id TEXT PRIMARY KEY,
+  balance INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS tribute_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id TEXT NOT NULL,
+  amount INTEGER NOT NULL, -- positive = credit, negative = debit
+  reason TEXT,
+  actor_id TEXT, -- staff member who made a manual change, else null
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_tl_user ON tribute_log (user_id);
+
+CREATE TABLE IF NOT EXISTS auctions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  channel_id TEXT NOT NULL,
+  message_id TEXT,
+  item TEXT NOT NULL,
+  description TEXT,
+  image_url TEXT,
+  start_bid INTEGER NOT NULL,
+  min_increment INTEGER NOT NULL,
+  top_bidder TEXT,
+  top_bid INTEGER,
+  ends_at INTEGER NOT NULL,
+  status TEXT NOT NULL DEFAULT 'open', -- open | ended | cancelled
+  created_by TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_auctions_status ON auctions (status, ends_at);
+
+CREATE TABLE IF NOT EXISTS custom_roles (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id TEXT NOT NULL,
+  kind TEXT NOT NULL, -- new | edit
+  name TEXT NOT NULL,
+  color INTEGER NOT NULL,
+  price_paid INTEGER NOT NULL,
+  role_id TEXT, -- set once approved (or the role being edited)
+  status TEXT NOT NULL DEFAULT 'pending', -- pending | approved | denied | removed
+  review_message_id TEXT,
+  decided_by TEXT,
+  reason TEXT,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_cr_user_status ON custom_roles (user_id, status);
+
+CREATE TABLE IF NOT EXISTS introductions (
+  user_id TEXT NOT NULL,
+  kind TEXT NOT NULL, -- dom | sub | switch
+  channel_id TEXT NOT NULL,
+  message_ids TEXT NOT NULL, -- comma-separated bot repost message ids
+  thread_id TEXT,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (user_id, kind)
+);
+CREATE TABLE IF NOT EXISTS intro_bonus (
+  user_id TEXT PRIMARY KEY,
+  given_at INTEGER NOT NULL
+);
