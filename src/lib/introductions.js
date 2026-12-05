@@ -1,4 +1,4 @@
-const { ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags, ThreadAutoArchiveDuration } = require("discord.js");
+const { ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags, MessageType, ThreadAutoArchiveDuration } = require("discord.js");
 const config = require("../config");
 const db = require("../db/db");
 const templates = require("../data/introTemplates");
@@ -178,7 +178,7 @@ function buildPanel(kind) {
   const label = KINDS[kind].label;
   const intro =
     `How to introduce yourself as a ${label}: copy the template below, fill in your answers after each colon, and post it here. ` +
-    "I'll turn it into your introduction with its own thread. On mobile, tap **DM me the template** or long-press this message and choose **Copy Text**. " +
+    "I'll post your name here and your full introduction in its thread.On mobile, tap **DM me the template** or long-press this message and choose **Copy Text**. " +
     "Long intros can be sent in more than one message; post them back to back.";
   return {
     content: `${intro}\n\n${templates[kind]}`,
@@ -250,6 +250,32 @@ async function deleteMessages(messages) {
   for (const m of messages) await m.delete().catch(() => {});
 }
 
+// Move the template panel back to the bottom of the channel so members never
+// have to scroll up for it: post a fresh one, pin it, delete the old one(s).
+function isPanel(message, kind) {
+  return (
+    message.author.id === message.client.user.id &&
+    message.components.some((row) => row.components?.some((c) => c.customId === `intro:copy:${kind}`))
+  );
+}
+
+async function repostPanel(channel, kind) {
+  const old = new Map();
+  const pins = await channel.messages.fetchPins().catch(() => null);
+  for (const { message } of pins?.items || []) if (isPanel(message, kind)) old.set(message.id, message);
+  const recent = await channel.messages.fetch({ limit: 50 }).catch(() => null);
+  for (const m of recent?.values() || []) if (isPanel(m, kind)) old.set(m.id, m);
+
+  const panel = await channel.send(buildPanel(kind));
+  await panel.pin().catch(() => {});
+  await deleteMessages([...old.values()]);
+
+  // Drop the "pinned a message" notice so the panel really is the last message.
+  const after = await channel.messages.fetch({ limit: 5, after: panel.id }).catch(() => null);
+  const pinNotices = [...(after?.values() || [])].filter((m) => m.type === MessageType.ChannelPinnedMessage);
+  await deleteMessages(pinNotices);
+}
+
 async function notice(channel, member, text) {
   const msg = await channel.send({ content: `${member} ${text}`, allowedMentions: { users: [member.id] } }).catch(() => null);
   if (msg) setTimeout(() => msg.delete().catch(() => {}), NOTICE_MS);
@@ -273,31 +299,38 @@ async function finish(kind, { messages, texts }) {
   }
 
   // Post the new intro before removing anything, so a failure loses nothing.
-  const payloads = buildMessages(kind, member, parsed);
-  const posted = [];
+  // The channel only gets a short name line; the full intro goes in its thread.
+  const name = (parsed.preferredName || member.displayName).replace(/[\r\n]/g, " ");
+  const failed = () => notice(channel, member, "I couldn't post your introduction. Please let staff know.");
+  let starter;
   try {
-    for (const p of payloads) posted.push(await channel.send(p));
+    starter = await channel.send({ content: `📜 **${name.slice(0, 200)}** · ${member}`, allowedMentions: { parse: [] } });
   } catch (err) {
-    for (const m of posted) await m.delete().catch(() => {});
-    await notice(channel, member, "I couldn't post your introduction. Please let staff know.");
+    await failed();
     throw err;
   }
 
-  const threadName = `${parsed.preferredName || member.displayName}'s Introduction`.replace(/[\r\n]/g, " ").slice(0, 100);
-  const thread = await posted[0]
-    .startThread({ name: threadName, autoArchiveDuration: ThreadAutoArchiveDuration.OneWeek, reason: `Introduction thread for ${member.user.tag}` })
-    .catch((err) => {
-      console.error("Could not create intro thread:", err.message);
-      return null;
+  let thread;
+  try {
+    thread = await starter.startThread({
+      name: `${name}'s Introduction`.slice(0, 100),
+      autoArchiveDuration: ThreadAutoArchiveDuration.OneWeek,
+      reason: `Introduction thread for ${member.user.tag}`
     });
-  if (thread) {
-    await thread
-      .send({
-        content: `👋 ${member}, this is the thread for **your introduction**. Members can reply here to say hello and get to know you.`,
-        allowedMentions: { users: [member.id] }
-      })
-      .catch(() => {});
+    for (const p of buildMessages(kind, member, parsed)) await thread.send(p);
+  } catch (err) {
+    await thread?.delete("Introduction failed").catch(() => {});
+    await starter.delete().catch(() => {});
+    await failed();
+    throw err;
   }
+
+  await thread
+    .send({
+      content: `👋 ${member}, this is the thread for **your introduction**. Members can reply here to say hello and get to know you.`,
+      allowedMentions: { users: [member.id] }
+    })
+    .catch(() => {});
 
   await deleteMessages(messages);
 
@@ -313,7 +346,8 @@ async function finish(kind, { messages, texts }) {
       for (const id of old.message_ids.split(",")) await oldChannel.messages.delete(id).catch(() => {});
     }
   }
-  q.upsert.run(member.id, kind, channel.id, posted.map((m) => m.id).join(","), thread?.id || null, Date.now());
+  q.upsert.run(member.id, kind, channel.id, starter.id, thread.id, Date.now());
+  await repostPanel(channel, kind).catch((err) => console.error("Could not repost intro panel:", err.message));
 
   // One-time XP bonus for the first introduction of any kind.
   if (q.bonus.run(member.id, Date.now()).changes > 0 && config.leveling.introBonusXp > 0) {
