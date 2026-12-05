@@ -13,7 +13,7 @@ module.exports = {
         .setName("start")
         .setDescription("Start a timed auction.")
         .addStringOption((o) => o.setName("item").setDescription("What's being auctioned").setRequired(true).setMaxLength(200))
-        .addIntegerOption((o) => o.setName("starting_bid").setDescription("Lowest first bid").setRequired(true).setMinValue(1))
+        .addIntegerOption((o) => o.setName("starting_bid").setDescription(`Lowest first bid (at least ${(config.auctions.minStartingBid || 1).toLocaleString("en-US")})`).setRequired(true).setMinValue(config.auctions.minStartingBid || 1))
         .addIntegerOption((o) => o.setName("duration_minutes").setDescription("How long it runs").setRequired(true).setMinValue(1).setMaxValue(60 * 24 * 14))
         .addIntegerOption((o) => o.setName("increment").setDescription(`Minimum raise per bid (default ${config.auctions.defaultIncrement})`).setRequired(false).setMinValue(1))
         .addStringOption((o) => o.setName("description").setDescription("Details about the item").setRequired(false).setMaxLength(1500))

@@ -4,6 +4,7 @@ const { sendLog } = require("../lib/logChannels");
 const { findRecent } = require("../lib/auditLookup");
 const config = require("../config");
 const roleMenu = require("../lib/roleMenu");
+const startingBalance = require("../lib/startingBalance");
 
 module.exports = {
   name: "guildMemberUpdate",
@@ -18,6 +19,13 @@ module.exports = {
 
     const added = newMember.roles.cache.filter((r) => !oldMember.roles.cache.has(r.id));
     const removed = oldMember.roles.cache.filter((r) => !newMember.roles.cache.has(r.id));
+    if (added.has(config.roles.verified) && !newMember.user.bot) {
+      try {
+        startingBalance.grant(newMember.id);
+      } catch (err) {
+        console.error("Starting balance failed:", err.message);
+      }
+    }
     const nickChanged = oldMember.nickname !== newMember.nickname;
     if (!added.size && !removed.size && !nickChanged) return;
 

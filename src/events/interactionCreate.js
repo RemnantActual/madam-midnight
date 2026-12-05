@@ -5,6 +5,10 @@ const support = require("../lib/support");
 const introductions = require("../lib/introductions");
 const auctions = require("../lib/auctions");
 const customRoles = require("../lib/customRoles");
+const gambling = require("../lib/gambling");
+const checkins = require("../lib/checkins");
+const tempVoice = require("../lib/tempVoice");
+const setup = require("../commands/setup");
 
 module.exports = {
   name: "interactionCreate",
@@ -20,6 +24,14 @@ module.exports = {
       if (interaction.isButton() && interaction.customId.startsWith("intro:")) return await introductions.handleButton(interaction);
       if (interaction.isButton() && interaction.customId.startsWith("auc:")) return await auctions.handleButton(interaction);
       if (interaction.isButton() && interaction.customId.startsWith("crole:")) return await customRoles.handleButton(interaction);
+      if (interaction.isButton() && interaction.customId.startsWith("gmb:")) return await gambling.handleButton(interaction);
+      if (interaction.isButton() && interaction.customId.startsWith("tvc:")) return await tempVoice.handleButton(interaction);
+      if (interaction.isUserSelectMenu() && interaction.customId.startsWith("tvc:")) return await tempVoice.handleSelect(interaction);
+      if (interaction.isModalSubmit() && interaction.customId.startsWith("tvc:")) return await tempVoice.handleModal(interaction);
+      if (interaction.isButton() && interaction.customId.startsWith("chk:")) return await checkins.handleButton(interaction);
+      if (interaction.isUserSelectMenu() && interaction.customId.startsWith("chk:")) return await checkins.handleSelect(interaction);
+      if (interaction.isModalSubmit() && interaction.customId.startsWith("chk:")) return await checkins.handleModal(interaction);
+      if (interaction.isStringSelectMenu() && interaction.customId.startsWith("setup:")) return await setup.handleSelect(interaction);
       if (interaction.isModalSubmit() && interaction.customId.startsWith("ver:")) return await verification.handleModal(interaction);
       if (interaction.isModalSubmit() && interaction.customId.startsWith("auc:")) return await auctions.handleModal(interaction);
       if (interaction.isModalSubmit() && interaction.customId.startsWith("crole:")) return await customRoles.handleModal(interaction);

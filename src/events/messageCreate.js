@@ -8,7 +8,10 @@ module.exports = {
   name: "messageCreate",
   async execute(message) {
     messageStore.save(message);
-    if (mediaPurge.isMediaChannel(message.channelId)) mediaPurge.schedule(message);
+    if (mediaPurge.isMediaChannel(message.channelId)) {
+      mediaPurge.schedule(message);
+      await mediaPurge.maybePing(message).catch((err) => console.error("Flash ping failed:", err.message));
+    }
     await blackout.checkMessage(message).catch((err) => console.error("Safeword alert failed:", err));
     if (introductions.isIntroChannel(message.channelId)) {
       await introductions.handleMessage(message).catch((err) => console.error("Introduction handling failed:", err));

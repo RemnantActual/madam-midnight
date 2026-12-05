@@ -26,7 +26,14 @@
     "serverLog": "1578210611966513282",
     "ticketLog": "1578223270019211264",
     "kinkyRoles": "1578213896139837690",
-    "staff": "1578127707353653248"
+    "staff": "1578127707353653248",
+    "checkins": "1578712941656543332",
+    "adminAlerts": null
+  },
+  "checkIns": {
+    "intervalHours": 24,
+    "sweepMinutes": 60,
+    "rewardTributes": 25
   },
   "roleMenus": {
     "dm": {
@@ -268,6 +275,16 @@
       "minutes": 1
     }
   ],
+  "mediaPings": {
+    "roleId": "1578298568979124304",
+    "cooldownSeconds": 10
+  },
+  "tempVoice": {
+    "hubChannelId": "1578739310503530577",
+    "graceSeconds": 120,
+    "nameTemplate": "{name}'s VC",
+    "createCooldownSec": 30
+  },
   "messageLog": {
     "retentionDays": 14
   },
@@ -704,6 +721,10 @@
         {
           "label": "Sub",
           "roleId": "1578329097912848394"
+        },
+        {
+          "label": "Flash Pings",
+          "roleId": "1578298568979124304"
         }
       ]
     },
@@ -764,17 +785,30 @@
     "graceDays": 7,
     "decayPercentPerDay": 2,
     "introBonusXp": 250,
-    "tributesPerLevel": 10,
+    "tributesPerLevel": 50,
+    "requirements": {
+      "camera": 10,
+      "auctions": 15,
+      "events": 5
+    },
     "announceChannel": null
   },
   "economy": {
     "currencyName": "Tributes",
-    "emoji": "🪙"
+    "emoji": "🪙",
+    "startingBalance": 500
   },
   "auctions": {
     "channel": null,
     "antiSnipeSeconds": 120,
-    "defaultIncrement": 10
+    "defaultIncrement": 250,
+    "minStartingBid": 5000
+  },
+  "gambling": {
+    "channel": null,
+    "minBet": 50,
+    "maxBet": 25000,
+    "cooldownSec": 5
   },
   "customRoles": {
     "price": 1000,

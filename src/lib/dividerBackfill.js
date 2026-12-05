@@ -1,11 +1,12 @@
 const config = require("../config");
+const { fetchAllMembers } = require("./members");
 
 // Give every VERIFIED member any divider role they're missing -- covers
 // dividers added after they were verified, and members verified by hand.
 async function run(client) {
   const guild = client.guilds.cache.get(process.env.GUILD_ID) || client.guilds.cache.first();
   if (!guild) return;
-  const members = await guild.members.fetch();
+  const members = await fetchAllMembers(guild);
   let updated = 0;
   for (const member of members.values()) {
     if (member.user.bot || !member.roles.cache.has(config.roles.verified)) continue;

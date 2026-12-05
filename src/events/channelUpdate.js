@@ -3,6 +3,7 @@ const { COLORS, embed, clip } = require("../lib/embeds");
 const { sendLog } = require("../lib/logChannels");
 const { findRecent } = require("../lib/auditLookup");
 const { overwriteChanges, channelPropertyChanges } = require("../lib/changeFormat");
+const tempVoice = require("../lib/tempVoice");
 
 const AUDIT_TYPES = [
   AuditLogEvent.ChannelOverwriteUpdate,
@@ -15,6 +16,7 @@ module.exports = {
   name: "channelUpdate",
   async execute(oldChannel, newChannel, client) {
     if (!newChannel.guild) return;
+    if (tempVoice.isTempChannel(newChannel.id)) return; // owner controls (lock, permit, rename) would flood the log
     const props = channelPropertyChanges(oldChannel, newChannel);
     const perms = overwriteChanges(oldChannel, newChannel);
     if (!props.length && !perms.length) return; // position-only moves etc.

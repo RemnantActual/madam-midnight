@@ -115,3 +115,65 @@ CREATE TABLE IF NOT EXISTS intro_bonus (
   user_id TEXT PRIMARY KEY,
   given_at INTEGER NOT NULL
 );
+
+-- One-time 500 Tributes starting balance (economy.startingBalance).
+CREATE TABLE IF NOT EXISTS starting_bonus (
+  user_id TEXT PRIMARY KEY,
+  given_at INTEGER NOT NULL
+);
+
+-- Check-ins. Times are epoch ms. interval_hours NULL = checkIns.intervalHours.
+CREATE TABLE IF NOT EXISTS checkin_status (
+  user_id TEXT PRIMARY KEY,
+  last_checkin_at INTEGER,
+  interval_hours INTEGER,
+  last_reward_at INTEGER
+);
+CREATE TABLE IF NOT EXISTS checkins (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id TEXT NOT NULL,
+  mentally TEXT,
+  spiritually TEXT,
+  physically TEXT,
+  notes TEXT,
+  checked_in_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_checkins_user ON checkins (user_id, checked_in_at);
+CREATE TABLE IF NOT EXISTS missed_checkin_alerts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id TEXT NOT NULL,
+  alerted_at INTEGER NOT NULL,
+  window_started_at INTEGER,
+  channel_id TEXT,
+  message_id TEXT -- set after the alert is posted
+);
+CREATE INDEX IF NOT EXISTS idx_mca_user ON missed_checkin_alerts (user_id, alerted_at);
+-- Every reminder DM sent, so stale ones can be deleted later.
+CREATE TABLE IF NOT EXISTS poke_dms (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id TEXT NOT NULL,
+  channel_id TEXT NOT NULL,
+  message_id TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_poke_user ON poke_dms (user_id);
+
+-- Custom voice channels made from the hub (tempVoice). Permits and blocks
+-- live as Discord permission overwrites on the channel itself.
+CREATE TABLE IF NOT EXISTS temp_voice (
+  channel_id TEXT PRIMARY KEY,
+  owner_id TEXT NOT NULL,
+  panel_message_id TEXT,
+  locked INTEGER NOT NULL DEFAULT 0,
+  hidden INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_tv_owner ON temp_voice (owner_id);
+
+-- Bets held by an unfinished game (blackjack). Refunded on startup.
+CREATE TABLE IF NOT EXISTS gamble_holds (
+  user_id TEXT PRIMARY KEY,
+  game TEXT NOT NULL,
+  bet INTEGER NOT NULL,
+  created_at INTEGER NOT NULL
+);

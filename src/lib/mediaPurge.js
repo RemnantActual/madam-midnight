@@ -93,6 +93,32 @@ async function sweepChannel(client, channelId, lifetime) {
   }
 }
 
+// --- Flash Pings -----------------------------------------------------------------
+// A picture or video in a media channel pings config.mediaPings.roleId, at most
+// once per channel per cooldown. The ping is deleted with everything else.
+const PING = config.mediaPings || {};
+const PING_COOLDOWN_MS = (PING.cooldownSeconds ?? 10) * 1000;
+const lastPing = new Map(); // channelId -> timestamp
+
+function hasMedia(message) {
+  const isMedia = (type) => /^(image|video)\//i.test(type || "");
+  if (message.attachments.some((a) => isMedia(a.contentType) || /\.(png|jpe?g|gif|webp|mp4|mov|webm)$/i.test(a.name || ""))) return true;
+  return message.embeds.some((e) => e.image || e.video || e.thumbnail || ["image", "gifv", "video"].includes(e.data?.type));
+}
+
+async function maybePing(message) {
+  if (!PING.roleId || !isMediaChannel(message.channelId)) return;
+  if (message.author.bot || message.system || !hasMedia(message)) return;
+  const now = Date.now();
+  if (now - (lastPing.get(message.channelId) || 0) < PING_COOLDOWN_MS) return;
+  lastPing.set(message.channelId, now);
+  const minutes = LIFETIMES.get(message.channelId) / 60000;
+  await message.channel.send({
+    content: `<@&${PING.roleId}> new post in this channel ⏳ (deleted after ${minutesLabel(minutes)})`,
+    allowedMentions: { roles: [PING.roleId] }
+  });
+}
+
 function start(client) {
   const run = () => {
     for (const [channelId, lifetime] of LIFETIMES) {
@@ -103,4 +129,4 @@ function start(client) {
   setInterval(run, SWEEP_MS);
 }
 
-module.exports = { buildNotice, schedule, start, isMediaChannel, isBotDeletion, markDeleting };
+module.exports = { buildNotice, schedule, start, isMediaChannel, isBotDeletion, markDeleting, maybePing, hasMedia };

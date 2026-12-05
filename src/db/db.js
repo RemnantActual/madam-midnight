@@ -11,8 +11,14 @@ db.pragma("foreign_keys = ON");
 
 db.exec(fs.readFileSync(path.join(__dirname, "schema.sql"), "utf8"));
 
-// support_tickets.kind was added with Blackout; older databases need it.
-const supportColumns = db.prepare("PRAGMA table_info(support_tickets)").all().map((c) => c.name);
-if (!supportColumns.includes("kind")) db.exec("ALTER TABLE support_tickets ADD COLUMN kind TEXT NOT NULL DEFAULT 'support'");
+// Columns added after a table first shipped: older databases need them.
+function addColumnIfMissing(table, column, definition) {
+  const columns = db.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name);
+  if (!columns.includes(column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+}
+
+addColumnIfMissing("support_tickets", "kind", "TEXT NOT NULL DEFAULT 'support'"); // Blackout
+addColumnIfMissing("checkin_status", "interval_hours", "INTEGER");
+addColumnIfMissing("checkin_status", "last_reward_at", "INTEGER");
 
 module.exports = db;

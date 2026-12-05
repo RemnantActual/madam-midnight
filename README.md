@@ -15,8 +15,7 @@ The Discord bot for **Midnight Temptations**, an 18+ community. It handles four 
 2. **Bot permissions.** Give the bot a role with:
    - Manage Roles, Manage Threads, Create Private Threads, Send Messages in Threads
    - Manage Messages (the media purge and pinning the notice), Read Message History, Embed Links
-   - Kick Members, Ban Members, View Audit Log
-   - Mention @everyone, @here and All Roles, so the Owner and Staff pings can add those members to private verification threads. Making those two roles mentionable works too.
+   - Kick Members, Ban Members, View Audit Log   - Mention @everyone, @here and All Roles, so the Owner and Staff pings can add those members to private verification threads. Making those two roles mentionable works too.
 3. **Role order.** Move the bot's role **above** every role it hands out: Unverified, Verified, every divider role, and every option in the role menus.
 4. **Channel permissions**
    - **Verification channel:** Unverified can see it and use the button, but **cannot send messages**. Owner and Staff can see it.
@@ -62,6 +61,30 @@ All channel and role IDs live in `config.json`. So do:
 Anyone can run `/gethelp` (with an optional topic) in a text channel. It opens a private thread in that channel with the member, Owner and Staff. Each member can have one open ticket at a time. The member or any staff member can press **CLOSE**, which locks and archives the thread. Openings and closings go to the ticket log channel.
 
 The bot needs **Create Private Threads** in any channel where members can use `/gethelp`.
+
+## Check-ins
+
+Verified members run `/checkin` to let staff know they're okay. The form asks four optional questions; leaving all of them blank still counts. Each check-in posts to `channels.checkins` and pays `checkIns.rewardTributes` at most once per window.
+
+- **Window:** `checkIns.intervalHours` (default 24). Staff can set a per-member override.
+- **Sweep:** every `checkIns.sweepMinutes` (default 60) the bot looks for Verified members past their window. Members who never checked in are measured from when they joined. Each one gets one alert in `channels.adminAlerts`, with a **Poke** button that DMs them a reminder. There's no repeat alert until another window has passed.
+- **`/checkins` (staff):** pick a member to see their last 15 check-ins, set their interval (`clear` resets it), or poke them with a note. **Show overview** lists everyone, overdue first, with a poke button each.
+- **Channels:** both channels fall back to `channels.staff` while they're `null`. Check-ins carry members' personal notes, so keep these channels **private to staff**.
+
+## Custom voice channels
+
+A Verified member who joins the hub voice channel (`tempVoice.hubChannelId`) gets their own voice channel in the same category and is moved into it. Its permissions copy the category, so it stays Verified-only and staff can always get in. The channel's text chat has a control panel:
+- **Basics:** rename (Discord allows 2 renames every 10 minutes), user limit, lock or unlock (no one new can join), hide or unhide.
+- **Access:** **Permit** lets someone in even when it's locked or hidden. **Block** kicks someone and bars them. **Reset** clears either.
+- **Ownership:** **Kick** someone out, or **Transfer** the channel to someone. If the owner leaves, anyone inside can **Claim** it.
+
+Only the owner or staff can use the controls (except Claim). Joining the hub again moves an owner back to their existing channel, and creating one has a `createCooldownSec` cooldown. A channel is deleted `graceSeconds` (120) after the last person leaves. Custom channels are left out of the channel create, update and delete logs, but voice joins and leaves are still logged.
+
+The bot needs **Manage Channels**, **Move Members** and **Manage Permissions** (Manage Roles) in the hub's category.
+
+## Flash Pings
+
+When someone posts a picture or video in a media channel, the bot pings the Flash Pings role (`mediaPings.roleId`) in that channel. It pings at most once per channel every `mediaPings.cooldownSeconds` (10), and the ping is deleted along with the post. Members opt in from the Kinky Pings menu. After changing menus, delete the old kinky panel messages and repost them with `/setup`.
 
 ## Logs (server log channel)
 

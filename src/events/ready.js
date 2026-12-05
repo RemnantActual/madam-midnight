@@ -5,6 +5,10 @@ const messageStore = require("../lib/messageStore");
 const dividerBackfill = require("../lib/dividerBackfill");
 const leveling = require("../lib/leveling");
 const auctions = require("../lib/auctions");
+const startingBalance = require("../lib/startingBalance");
+const gambling = require("../lib/gambling");
+const checkins = require("../lib/checkins");
+const tempVoice = require("../lib/tempVoice");
 
 module.exports = {
   name: "clientReady",
@@ -18,6 +22,10 @@ module.exports = {
     leveling.startVoiceTick(client);
     leveling.startDecay();
     auctions.start(client);
+    checkins.start(client);
+    tempVoice.start(client);
+    gambling.refundHeld();
     dividerBackfill.run(client).catch((err) => console.error("Divider backfill error:", err.message));
+    startingBalance.run(client).catch((err) => console.error("Starting balance backfill error:", err.message));
   }
 };

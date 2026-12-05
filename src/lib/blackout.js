@@ -2,6 +2,7 @@ const config = require("../config");
 const { COLORS, embed } = require("./embeds");
 const { sendLog } = require("./logChannels");
 const support = require("./support");
+const { fetchAllMembers } = require("./members");
 
 const SAFEWORD = /\bobsidian\b/i;
 const COOLDOWN_MS = 60 * 1000;
@@ -50,7 +51,7 @@ async function trigger(member, { source } = {}) {
   }
 
   // DM every human with the Owner or Staff role.
-  const members = await member.guild.members.fetch();
+  const members = await fetchAllMembers(member.guild);
   const staff = members.filter(
     (m) => !m.user.bot && m.id !== member.id && (m.roles.cache.has(config.roles.owner) || m.roles.cache.has(config.roles.staff))
   );

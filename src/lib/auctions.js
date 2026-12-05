@@ -3,6 +3,7 @@ const config = require("../config");
 const db = require("../db/db");
 const economy = require("./economy");
 const { COLORS, embed } = require("./embeds");
+const levelGates = require("./levelGates");
 
 const ANTI_SNIPE_MS = (config.auctions.antiSnipeSeconds || 0) * 1000;
 const SWEEP_MS = 30 * 1000;
@@ -39,6 +40,7 @@ function buildEmbed(a) {
     );
     if (ANTI_SNIPE_MS) lines.push(`*A bid in the last ${Math.round(ANTI_SNIPE_MS / 60000) || 1} minute(s) extends the auction.*`);
     lines.push("", `Your ${economy.NAME} are held when you bid and returned if you're outbid.`);
+    if (levelGates.REQ.auctions) lines.push(`*Bidding needs level ${levelGates.REQ.auctions}+.*`);
   } else if (a.status === "ended") {
     lines.push(a.top_bidder ? `🏆 **Won by <@${a.top_bidder}>** for ${economy.format(a.top_bid)}` : "Ended with no bids.");
   } else {
@@ -146,7 +148,18 @@ const bidTx = db.transaction((id, userId, amount) => {
   return { ok: true, auction: q.get.get(id), outbid: a.top_bidder ? { userId: a.top_bidder, amount: a.top_bid } : null, extended: endsAt !== a.ends_at };
 });
 
+// Members under the auction level can't bid (staff skip this).
+function levelBlock(interaction) {
+  if (levelGates.meets(interaction.member, interaction.user.id, "auctions")) return null;
+  return interaction.reply({
+    content: `You need to be **level ${levelGates.REQ.auctions}** to bid in auctions. You're level ${levelGates.highestLevel(interaction.user.id)}.`,
+    flags: MessageFlags.Ephemeral
+  });
+}
+
 async function placeBid(interaction, id, amount) {
+  const blocked = levelBlock(interaction);
+  if (blocked) return blocked;
   const result = bidTx(id, interaction.user.id, amount);
   if (!result.ok) return interaction.reply({ content: result.error, flags: MessageFlags.Ephemeral });
   const a = result.auction;
@@ -178,6 +191,8 @@ async function handleButton(interaction) {
   if (action === "quick") return placeBid(interaction, id, minNextBid(a));
 
   if (action === "bid") {
+    const blocked = levelBlock(interaction);
+    if (blocked) return blocked;
     const modal = new ModalBuilder()
       .setCustomId(`auc:bidmodal:${id}`)
       .setTitle(`Bid on #${id}`.slice(0, 45))
