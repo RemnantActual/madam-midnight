@@ -1,4 +1,4 @@
-const { ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags, MessageType, ThreadAutoArchiveDuration } = require("discord.js");
+const { ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags,ThreadAutoArchiveDuration } = require("discord.js");
 const config = require("../config");
 const db = require("../db/db");
 const templates = require("../data/introTemplates");
@@ -250,32 +250,6 @@ async function deleteMessages(messages) {
   for (const m of messages) await m.delete().catch(() => {});
 }
 
-// Move the template panel back to the bottom of the channel so members never
-// have to scroll up for it: post a fresh one, pin it, delete the old one(s).
-function isPanel(message, kind) {
-  return (
-    message.author.id === message.client.user.id &&
-    message.components.some((row) => row.components?.some((c) => c.customId === `intro:copy:${kind}`))
-  );
-}
-
-async function repostPanel(channel, kind) {
-  const old = new Map();
-  const pins = await channel.messages.fetchPins().catch(() => null);
-  for (const { message } of pins?.items || []) if (isPanel(message, kind)) old.set(message.id, message);
-  const recent = await channel.messages.fetch({ limit: 50 }).catch(() => null);
-  for (const m of recent?.values() || []) if (isPanel(m, kind)) old.set(m.id, m);
-
-  const panel = await channel.send(buildPanel(kind));
-  await panel.pin().catch(() => {});
-  await deleteMessages([...old.values()]);
-
-  // Drop the "pinned a message" notice so the panel really is the last message.
-  const after = await channel.messages.fetch({ limit: 5, after: panel.id }).catch(() => null);
-  const pinNotices = [...(after?.values() || [])].filter((m) => m.type === MessageType.ChannelPinnedMessage);
-  await deleteMessages(pinNotices);
-}
-
 async function notice(channel, member, text) {
   const msg = await channel.send({ content: `${member} ${text}`, allowedMentions: { users: [member.id] } }).catch(() => null);
   if (msg) setTimeout(() => msg.delete().catch(() => {}), NOTICE_MS);
@@ -347,8 +321,6 @@ async function finish(kind, { messages, texts }) {
     }
   }
   q.upsert.run(member.id, kind, channel.id, starter.id, thread.id, Date.now());
-  await repostPanel(channel, kind).catch((err) => console.error("Could not repost intro panel:", err.message));
-
   // One-time XP bonus for the first introduction of any kind.
   if (q.bonus.run(member.id, Date.now()).changes > 0 && config.leveling.introBonusXp > 0) {
     await leveling.addXp(member, config.leveling.introBonusXp, thread || channel);
