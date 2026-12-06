@@ -317,6 +317,10 @@
           "roleId": "1578306920371060759"
         },
         {
+          "label": "Caregiver",
+          "roleId": "1578951081516605571"
+        },
+        {
           "label": "Master/Mistress",
           "roleId": "1578307081688060007"
         },
@@ -369,8 +373,8 @@
           "roleId": "1578313305875816509"
         },
         {
-          "label": "Little/Middle",
-          "roleId": "1578313380786077758"
+          "label": "Little",
+          "roleId": "1578950759620550716"
         },
         {
           "label": "Pet",
