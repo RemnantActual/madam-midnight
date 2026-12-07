@@ -3,10 +3,12 @@ const { COLORS, embed, clip } = require("../lib/embeds");
 const { sendLog } = require("../lib/logChannels");
 const { findRecent } = require("../lib/auditLookup");
 const verification = require("../lib/verification");
+const memberPurge = require("../lib/memberPurge");
 
 module.exports = {
   name: "guildMemberRemove",
   async execute(member, client) {
+    memberPurge.onLeave(member);
     await verification.onMemberLeave(client, member.id).catch((err) => console.error("Ticket close on leave failed:", err));
 
     // A ban is logged by guildBanAdd; only tell a kick from a plain leave here.

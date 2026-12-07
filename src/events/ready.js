@@ -9,6 +9,7 @@ const startingBalance = require("../lib/startingBalance");
 const gambling = require("../lib/gambling");
 const checkins = require("../lib/checkins");
 const tempVoice = require("../lib/tempVoice");
+const memberPurge = require("../lib/memberPurge");
 
 module.exports = {
   name: "clientReady",
@@ -25,6 +26,7 @@ module.exports = {
     checkins.start(client);
     tempVoice.start(client);
     gambling.refundHeld();
+    memberPurge.start(client).catch((err) => console.error("Member roster check failed:", err.message));
     dividerBackfill.run(client).catch((err) => console.error("Divider backfill error:", err.message));
     startingBalance.run(client).catch((err) => console.error("Starting balance backfill error:", err.message));
   }

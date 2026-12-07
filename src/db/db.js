@@ -18,6 +18,7 @@ function addColumnIfMissing(table, column, definition) {
 }
 
 addColumnIfMissing("support_tickets", "kind", "TEXT NOT NULL DEFAULT 'support'"); // Blackout
+addColumnIfMissing("verification_tickets", "member_posted_at", "INTEGER");
 addColumnIfMissing("checkin_status", "interval_hours", "INTEGER");
 addColumnIfMissing("checkin_status", "last_reward_at", "INTEGER");
 

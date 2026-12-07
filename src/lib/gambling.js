@@ -2,6 +2,7 @@ const { ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags } = require("
 const config = require("../config");
 const db = require("../db/db");
 const economy = require("./economy");
+const { respond } = require("./botChannel");
 const { COLORS, embed } = require("./embeds");
 
 const G = config.gambling;
@@ -111,7 +112,6 @@ const games = new Map(); // userId -> blackjack game
 // Common checks. Returns an error string, or null if they may play.
 function checkCanPlay(interaction, bet) {
   if (!interaction.member?.roles.cache.has(config.roles.verified)) return "Only verified members can gamble.";
-  if (G.channel && interaction.channelId !== G.channel) return `Gambling happens in <#${G.channel}>.`;
   if (bet < G.minBet || bet > G.maxBet) return `Bets must be between ${economy.format(G.minBet)} and ${economy.format(G.maxBet)}.`;
   const wait = (lastPlayed.get(interaction.user.id) || 0) + G.cooldownSec * 1000 - Date.now();
   if (wait > 0) return `Slow down. You can play again in ${Math.ceil(wait / 1000)}s.`;
@@ -173,7 +173,7 @@ async function start(interaction, game, bet, extra = {}) {
   const e = embed(result.multiplier > 1 ? COLORS.ok : result.multiplier === 1 ? COLORS.muted : COLORS.bad)
     .setTitle(title)
     .setDescription(`${body}\n\n${resultLine(bet, result.multiplier, payout)}\nBalance: ${economy.format(economy.balance(userId))}`);
-  return interaction.reply({ embeds: [e] });
+  return respond(interaction, { embeds: [e] });
 }
 
 // --- Blackjack ---------------------------------------------------------------
@@ -214,18 +214,19 @@ async function startBlackjack(interaction, bet) {
     bet,
     player: [drawCard(), drawCard()],
     dealer: [drawCard(), drawCard()],
-    interaction,
+    edit: null, // edits the hand's message, wherever it was posted
     timer: null
   };
   // A natural on either side ends the hand straight away.
-  if (isNatural(g.player) || isNatural(g.dealer)) return interaction.reply(finishBlackjack(g));
+  if (isNatural(g.player) || isNatural(g.dealer)) return respond(interaction, finishBlackjack(g));
 
   games.set(g.userId, g);
   g.timer = setTimeout(() => {
     if (games.get(g.userId) !== g) return;
-    g.interaction.editReply(finishBlackjack(g)).catch(() => {});
+    const final = finishBlackjack(g); // settle the bet even if the message is gone
+    g.edit?.(final).catch(() => {});
   }, BLACKJACK_TIMEOUT_MS);
-  return interaction.reply({ embeds: [blackjackEmbed(g, false)], components: [blackjackRow(g.userId, false)] });
+  g.edit = await respond(interaction, { embeds: [blackjackEmbed(g, false)], components: [blackjackRow(g.userId, false)] });
 }
 
 async function handleButton(interaction) {

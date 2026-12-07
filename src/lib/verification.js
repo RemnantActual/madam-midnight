@@ -13,7 +13,7 @@ const config = require("../config");
 const db = require("../db/db");
 const { isStaff } = require("./permissions");
 const { COLORS, embed, clip } = require("./embeds");
-const { sendLog } = require("./logChannels");
+const { sendLog, isVerificationThread } = require("./logChannels");
 
 const START_ID = "ver:start";
 const ACCEPT_PREFIX = "ver:accept:";
@@ -22,6 +22,7 @@ const DENY_ACTION_PREFIX = "ver:denyact:"; // ver:denyact:<retry|kick|ban>:<tick
 const DENY_MODAL_PREFIX = "ver:denymodal:"; // ver:denymodal:<retry|kick|ban>:<ticketId>
 
 const SWEEP_MS = 5 * 60 * 1000;
+const IDLE_HOURS = config.verification.idleCloseHours || 0; // 0 = never close idle tickets
 
 const ACTIONS = {
   retry: { label: "Retry", status: "denied_retry", outcome: "Denied: may retry", style: ButtonStyle.Secondary },
@@ -43,6 +44,16 @@ const q = {
     "UPDATE verification_tickets SET status = ?, decided_by = ?, decided_at = ?, reason = ?, delete_at = ? WHERE id = ? AND status = 'open'"
   ),
   due: db.prepare("SELECT * FROM verification_tickets WHERE delete_at IS NOT NULL AND delete_at <= ? AND thread_id IS NOT NULL"),
+  // Idle close: only tickets whose member has never posted in the thread.
+  markPosted: db.prepare(
+    "UPDATE verification_tickets SET member_posted_at = ? WHERE thread_id = ? AND user_id = ? AND status = 'open' AND member_posted_at IS NULL"
+  ),
+  idle: db.prepare(
+    "SELECT * FROM verification_tickets WHERE status = 'open' AND member_posted_at IS NULL AND thread_id IS NOT NULL AND opened_at <= ?"
+  ),
+  closeIdle: db.prepare(
+    "UPDATE verification_tickets SET status = 'closed', decided_at = ?, reason = ?, delete_at = ? WHERE id = ? AND status = 'open' AND member_posted_at IS NULL"
+  ),
   clearDelete: db.prepare("UPDATE verification_tickets SET delete_at = NULL WHERE id = ?"),
   remove: db.prepare("DELETE FROM verification_tickets WHERE id = ?")
 };
@@ -155,7 +166,8 @@ async function handleStart(interaction) {
           "📷 **1.** A photo of your **ID** with your **date of birth and face visible**. Cover anything else you like.",
           "🤳 **2.** A **selfie** holding a sheet of paper or your notes app that says **Midnight Temptations** ***and*** **today's date**.",
           "",
-          "Staff will review and press ACCEPT or DENY. Your photos are deleted as soon as a decision is made."
+          "Staff will review and press ACCEPT or DENY. Your photos are deleted as soon as a decision is made.",
+          ...(IDLE_HOURS ? ["", `⏰ If you don't post anything here within **${IDLE_HOURS} hour${IDLE_HOURS === 1 ? "" : "s"}**, this thread closes. You can press VERIFY again any time.`] : [])
         ].join("\n")
       );
 
@@ -321,14 +333,7 @@ async function handleDenyModal(interaction) {
     actionError = err.message;
   }
 
-  // Disable the ACCEPT/DENY buttons on the thread's control message.
-  const thread = await fetchThread(interaction.client, ticket.thread_id);
-  if (thread && ticket.control_message_id) {
-    await thread.messages
-      .fetch(ticket.control_message_id)
-      .then((m) => m.edit({ components: [controlRow(ticket.id, true)] }))
-      .catch(() => {});
-  }
+  await disableControls(await fetchThread(interaction.client, ticket.thread_id), ticket);
 
   await finishTicket(interaction.client, q.get.get(ticket.id), {
     color: action === "retry" ? COLORS.warn : COLORS.bad,
@@ -349,6 +354,15 @@ async function handleDenyModal(interaction) {
 }
 
 // ---------- Cleanup ----------
+
+// Disable the ACCEPT/DENY buttons on the thread's control message.
+async function disableControls(thread, ticket) {
+  if (!thread || !ticket.control_message_id) return;
+  await thread.messages
+    .fetch(ticket.control_message_id)
+    .then((m) => m.edit({ components: [controlRow(ticket.id, true)] }))
+    .catch(() => {});
+}
 
 // Delete every message in the thread that could hold ID material
 // (attachments, or links that embed an image), from anyone but the bot.
@@ -421,7 +435,55 @@ function onThreadDelete(thread) {
   if (ticket) q.decide.run("closed", null, Date.now(), "Thread deleted manually", null, ticket.id);
 }
 
+// Called for every message: a post by the member stops the idle close for good.
+function notePost(message) {
+  if (message.author?.bot || message.system || !isVerificationThread(message.channel)) return;
+  q.markPosted.run(Date.now(), message.channelId, message.author.id);
+}
+
+// Looks through the whole thread, for posts made while the bot was off.
+// Throws if the history can't be read.
+async function memberHasPosted(thread, userId) {
+  let before;
+  for (;;) {
+    const batch = await thread.messages.fetch({ limit: 100, before });
+    if (batch.some((m) => m.author.id === userId && !m.system)) return true;
+    if (batch.size < 100) return false;
+    before = batch.last().id;
+  }
+}
+
+async function closeIdleTicket(client, ticket) {
+  let thread;
+  try {
+    thread = await client.channels.fetch(ticket.thread_id);
+  } catch (err) {
+    if (err.code !== 10003) throw err; // 10003 = thread deleted
+    q.closeIdle.run(Date.now(), "Thread no longer exists", null, ticket.id);
+    return;
+  }
+  if (await memberHasPosted(thread, ticket.user_id)) {
+    q.markPosted.run(Date.now(), ticket.thread_id, ticket.user_id);
+    return;
+  }
+  const reason = `No post from the member within ${IDLE_HOURS} hour(s)`;
+  if (q.closeIdle.run(Date.now(), reason, deleteAtFromNow(), ticket.id).changes === 0) return;
+  if (thread.archived) await thread.setArchived(false).catch(() => {});
+  await disableControls(thread, ticket);
+  await finishTicket(client, q.get.get(ticket.id), {
+    color: COLORS.muted,
+    outcome: "Closed: no response",
+    threadNote: `⏰ <@${ticket.user_id}> this verification closed because nothing was posted. Press VERIFY in <#${config.channels.verify}> to start again.`
+  });
+}
+
 async function sweep(client) {
+  if (IDLE_HOURS) {
+    for (const ticket of q.idle.all(Date.now() - IDLE_HOURS * 60 * 60 * 1000)) {
+      // On any error the ticket stays open and is tried again next sweep.
+      await closeIdleTicket(client, ticket).catch((err) => console.error(`Idle check for verification #${ticket.id} failed:`, err.message));
+    }
+  }
   for (const ticket of q.due.all(Date.now())) {
     const thread = await fetchThread(client, ticket.thread_id);
     if (thread) {
@@ -453,4 +515,4 @@ async function handleModal(interaction) {
   if (interaction.customId.startsWith(DENY_MODAL_PREFIX)) return handleDenyModal(interaction);
 }
 
-module.exports = { buildPanel, handleButton, handleModal, onMemberLeave, onThreadDelete, startSweep };
+module.exports = { buildPanel, handleButton, handleModal, onMemberLeave, onThreadDelete, notePost, sweep, startSweep };

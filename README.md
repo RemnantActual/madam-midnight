@@ -15,7 +15,9 @@ The Discord bot for **Midnight Temptations**, an 18+ community. It handles four 
 2. **Bot permissions.** Give the bot a role with:
    - Manage Roles, Manage Threads, Create Private Threads, Send Messages in Threads
    - Manage Messages (the media purge and pinning the notice), Read Message History, Embed Links
-   - Kick Members, Ban Members, View Audit Log   - Mention @everyone, @here and All Roles, so the Owner and Staff pings can add those members to private verification threads. Making those two roles mentionable works too.
+   - Create Public Threads (photo channels and introductions)
+   - Kick Members, Ban Members, View Audit Log
+   - Mention @everyone, @here and All Roles, so the Owner and Staff pings can add those members to private verification threads. Making those two roles mentionable works too.
 3. **Role order.** Move the bot's role **above** every role it hands out: Unverified, Verified, every divider role, and every option in the role menus.
 4. **Channel permissions**
    - **Verification channel:** Unverified can see it and use the button, but **cannot send messages**. Owner and Staff can see it.
@@ -40,6 +42,7 @@ The Discord bot for **Midnight Temptations**, an 18+ community. It handles four 
 
 All channel and role IDs live in `config.json`. So do:
 - `verification.threadDeleteHours`: how long a closed verification thread stays before it is deleted
+- `verification.idleCloseHours`: how long a verification stays open if the member posts nothing (0 turns this off)
 - `mediaChannels`: each media channel and its minutes
 
 ## How verification works
@@ -55,6 +58,31 @@ All channel and role IDs live in `config.json`. So do:
    - Every photo or attachment in the thread is deleted immediately.
    - The thread is locked, then deleted after `threadDeleteHours`. The deletion still happens after a bot restart.
    - The outcome goes to the ticket log channel, **without** any images.
+
+If the member posts nothing in the thread for `idleCloseHours` (2), the ticket closes by itself and they can press VERIFY again. Any post by the member, even one they delete, turns this off for that ticket.
+
+## Photo channels
+
+`galleries` in `config.json` lists the photo channels (`channelIds` is SFW, then NSFW). Posting a photo or video opens a thread for replies, and anyone who can see the channel can reply there. Deleting the post deletes its thread.
+
+A member can post if they have one of `roleIds` and none of `excludeRoleIds`. Staff can always post. Other posts are removed, and a **Where can I post?** button privately links the right channel. The bot enforces this, so nothing is removed while it's offline. Verified members need **Send Messages** and **Send Messages in Threads** in these channels, and not **Create Public Threads**.
+
+## Deleting a member's messages
+
+`/delete` (Owner, Manager or Administrator) permanently deletes everything a member has posted, after a confirmation. Paste a user ID for someone who already left. The same wipe runs when a member leaves, is kicked or is banned, including while the bot is off (it checks at startup).
+
+- **Also deleted:** their introductions, and the reply threads on their photos.
+- **Kept:** log channels, and verification, support and Blackout threads.
+- **Record:** the text of their last `messageLog.retentionDays` days goes to the server log as a file first, without media.
+- **Speed:** messages older than 14 days are deleted one at a time. The wipe runs in the background and resumes after a restart.
+
+The bot needs **View Channel**, **Read Message History**, **Manage Messages** and **Manage Threads** in every channel.
+
+## Where bot messages go
+
+- **Level-ups:** `leveling.announceChannel`.
+- **`/gamble`, `/rank`, `/leaderboard` and `/tributes`:** `channels.botMessages`. Used elsewhere, the result is posted there and the member gets a private link.
+- **Auctions:** `auctions.channel`, unless staff pick another channel.
 
 ## Support tickets
 

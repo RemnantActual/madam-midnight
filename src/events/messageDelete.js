@@ -4,12 +4,14 @@ const { sendLog } = require("../lib/logChannels");
 const { findRecent } = require("../lib/auditLookup");
 const { skipMessage, snapshot } = require("../lib/messageLogGuard");
 const messageStore = require("../lib/messageStore");
+const gallery = require("../lib/gallery");
 
 module.exports = {
   name: "messageDelete",
   async execute(message, client) {
     const snap = snapshot(message);
     messageStore.remove(message.id);
+    await gallery.onPostDeleted(client, message);
     if (skipMessage(message, snap)) return;
 
     const e = embed(COLORS.bad).setFooter({ text: `Message ID: ${message.id}` });

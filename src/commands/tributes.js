@@ -2,6 +2,7 @@ const { ChannelType, MessageFlags, SlashCommandBuilder } = require("discord.js")
 const config = require("../config");
 const db = require("../db/db");
 const economy = require("../lib/economy");
+const { respond } = require("../lib/botChannel");
 const levelGates = require("../lib/levelGates");
 const { isStaff } = require("../lib/permissions");
 const { COLORS, embed } = require("../lib/embeds");
@@ -31,7 +32,7 @@ async function pay(interaction) {
 
   const forWhat = note ? ` for *${note}*` : "";
   await sendLog(interaction.client, "serverLog", embed(COLORS.info).setDescription(`🪙 ${interaction.user} paid ${economy.format(amount)} to ${user}${forWhat}`));
-  return interaction.reply({
+  return respond(interaction, {
     content: `💸 ${interaction.user} sent ${economy.format(amount)} to ${user}${forWhat}.`,
     allowedMentions: { users: [user.id] }
   });
@@ -92,7 +93,7 @@ module.exports = {
 
     if (sub === "balance") {
       const user = interaction.options.getUser("user") || interaction.user;
-      return interaction.reply({ content: `${user} has ${economy.format(economy.balance(user.id))}.`, allowedMentions: { parse: [] } });
+      return respond(interaction, { content: `${user} has ${economy.format(economy.balance(user.id))}.`, allowedMentions: { parse: [] } });
     }
 
     if (sub === "pay") return pay(interaction);
@@ -109,7 +110,7 @@ module.exports = {
       if (user.bot) return interaction.reply({ content: "Bots don't have wallets.", flags: MessageFlags.Ephemeral });
       const after = economy.add(user.id, amount, `Staff grant: ${reason}`, actor.id);
       await sendLog(interaction.client, "serverLog", embed(COLORS.ok).setDescription(`🪙 ${actor} gave ${economy.format(amount)} to ${user}: ${reason}`));
-      return interaction.reply({ content: `Gave ${economy.format(amount)} to ${user}. They now have ${economy.format(after)}.`, allowedMentions: { users: [user.id] } });
+      return respond(interaction, { content: `Gave ${economy.format(amount)} to ${user}. They now have ${economy.format(after)}.`, allowedMentions: { users: [user.id] } });
     }
 
     if (sub === "take") {
@@ -154,7 +155,7 @@ module.exports = {
       "serverLog",
       embed(COLORS.ok).setDescription(`🪙 ${actor} paid ${economy.format(amount)} each to ${paid.length} member(s) for **${reason}**:\n${paid.map((id) => `<@${id}>`).join(" ")}`)
     );
-    return interaction.reply({
+    return respond(interaction, {
       content: `🎟️ **${reason}**: paid ${economy.format(amount)} each to ${paid.map((id) => `<@${id}>`).join(" ")}${skippedNote}`,
       allowedMentions: { users: paid }
     });

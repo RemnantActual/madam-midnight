@@ -2,6 +2,7 @@ const { COLORS, embed, clip } = require("../lib/embeds");
 const { sendLog } = require("../lib/logChannels");
 const { skipMessage, snapshot } = require("../lib/messageLogGuard");
 const messageStore = require("../lib/messageStore");
+const gallery = require("../lib/gallery");
 
 module.exports = {
   name: "messageDeleteBulk",
@@ -18,6 +19,7 @@ module.exports = {
           : "• *(content unknown)*"
       );
     }
+    for (const m of sorted) await gallery.onPostDeleted(client, m);
     if (lines.length === 0) return;
 
     await sendLog(

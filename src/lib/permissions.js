@@ -11,4 +11,11 @@ function isStaff(member) {
   return Boolean(roles && STAFF_ROLE_KEYS.some((k) => config.roles[k] && roles.has(config.roles[k])));
 }
 
-module.exports = { isStaff };
+// Owner or Manager role, or Administrator: may wipe a member's messages.
+function canPurge(member) {
+  if (!member) return false;
+  if (member.permissions?.has?.(PermissionFlagsBits.Administrator)) return true;
+  return Boolean(member.roles?.cache && ["owner", "manager"].some((k) => member.roles.cache.has(config.roles[k])));
+}
+
+module.exports = { isStaff, canPurge };

@@ -1,6 +1,7 @@
 const { SlashCommandBuilder } = require("discord.js");
 const leveling = require("../lib/leveling");
 const economy = require("../lib/economy");
+const { respond } = require("../lib/botChannel");
 const { COLORS, embed } = require("../lib/embeds");
 
 function bar(done, total, width = 16) {
@@ -26,7 +27,7 @@ module.exports = {
     if (r.decaying) lines.push("⚠️ XP is decaying from inactivity. Chat or join voice to stop it.");
     else if (r.decayStartsAt) lines.push(`XP starts to decay <t:${Math.floor(r.decayStartsAt / 1000)}:R> without activity.`);
 
-    return interaction.reply({
+    return respond(interaction, {
       embeds: [embed(COLORS.brand).setAuthor({ name: user.displayName || user.username, iconURL: user.displayAvatarURL() }).setDescription(lines.join("\n"))],
       allowedMentions: { parse: [] }
     });

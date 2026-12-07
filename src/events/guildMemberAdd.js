@@ -1,10 +1,12 @@
 const config = require("../config");
 const { COLORS, embed } = require("../lib/embeds");
 const { sendLog } = require("../lib/logChannels");
+const memberPurge = require("../lib/memberPurge");
 
 module.exports = {
   name: "guildMemberAdd",
   async execute(member, client) {
+    memberPurge.onJoin(member);
     await member.roles
       .add([config.roles.unverified, config.roles.dividerVerification], "New member: awaiting verification")
       .catch((err) => console.error("Could not give join roles:", err.message));

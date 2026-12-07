@@ -28,7 +28,8 @@
     "kinkyRoles": "1578213896139837690",
     "staff": "1578127707353653248",
     "checkins": "1578712941656543332",
-    "adminAlerts": null
+    "adminAlerts": null,
+    "botMessages": "1579583286374695076"
   },
   "checkIns": {
     "intervalHours": 24,
@@ -263,8 +264,56 @@
     }
   },
   "verification": {
-    "threadDeleteHours": 24
+    "threadDeleteHours": 24,
+    "idleCloseHours": 2
   },
+  "galleries": [
+    {
+      "label": "Female",
+      "channelIds": [
+        "1579273859453161543",
+        "1579481268956176424"
+      ],
+      "roleIds": [
+        "1578294554669355199"
+      ],
+      "excludeRoleIds": [
+        "1578293584501674036",
+        "1578293726202175611",
+        "1578293859274719232"
+      ]
+    },
+    {
+      "label": "Male",
+      "channelIds": [
+        "1579273894794363011",
+        "1579481343996465303"
+      ],
+      "roleIds": [
+        "1578294386557452298"
+      ],
+      "excludeRoleIds": [
+        "1578293584501674036",
+        "1578293726202175611",
+        "1578293859274719232"
+      ]
+    },
+    {
+      "label": "They/Them, Any/All",
+      "channelIds": [
+        "1579274796037054494",
+        "1579481484060794991"
+      ],
+      "roleIds": [
+        "1578294623854526564",
+        "1578294771837964380",
+        "1578293584501674036",
+        "1578293726202175611",
+        "1578293859274719232"
+      ],
+      "excludeRoleIds": []
+    }
+  ],
   "mediaChannels": [
     {
       "channelId": "1578255810847318068",
@@ -795,7 +844,7 @@
       "auctions": 15,
       "events": 5
     },
-    "announceChannel": null
+    "announceChannel": "1579582920522465421"
   },
   "economy": {
     "currencyName": "Tributes",
@@ -803,13 +852,12 @@
     "startingBalance": 500
   },
   "auctions": {
-    "channel": null,
+    "channel": "1579583286374695076",
     "antiSnipeSeconds": 120,
     "defaultIncrement": 250,
     "minStartingBid": 5000
   },
   "gambling": {
-    "channel": null,
     "minBet": 50,
     "maxBet": 25000,
     "cooldownSec": 5

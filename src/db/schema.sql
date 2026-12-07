@@ -8,7 +8,8 @@ CREATE TABLE IF NOT EXISTS verification_tickets (
   decided_by TEXT,
   decided_at INTEGER,
   reason TEXT,
-  delete_at INTEGER -- epoch ms; the thread is deleted once this passes
+  delete_at INTEGER, -- epoch ms; the thread is deleted once this passes
+  member_posted_at INTEGER -- first post by the member; NULL = nothing yet (idle close)
 );
 CREATE INDEX IF NOT EXISTS idx_vt_user_status ON verification_tickets (user_id, status);
 CREATE INDEX IF NOT EXISTS idx_vt_delete_at ON verification_tickets (delete_at);
@@ -26,6 +27,22 @@ CREATE TABLE IF NOT EXISTS message_cache (
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_mc_created ON message_cache (created_at);
+
+-- Member message wipes (/delete, or leaving). cutoff_id is a snowflake: newer
+-- messages (after a rejoin) are never touched. Pending jobs resume on startup.
+CREATE TABLE IF NOT EXISTS purge_jobs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id TEXT NOT NULL,
+  reason TEXT NOT NULL, -- command | left
+  requested_by TEXT,
+  cutoff_id TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending', -- pending | done | failed
+  created_at INTEGER NOT NULL
+);
+-- Who was in the server, so leaves that happen while the bot is off are noticed.
+CREATE TABLE IF NOT EXISTS member_roster (
+  user_id TEXT PRIMARY KEY
+);
 
 CREATE TABLE IF NOT EXISTS support_tickets (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

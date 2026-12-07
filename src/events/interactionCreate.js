@@ -8,6 +8,8 @@ const customRoles = require("../lib/customRoles");
 const gambling = require("../lib/gambling");
 const checkins = require("../lib/checkins");
 const tempVoice = require("../lib/tempVoice");
+const gallery = require("../lib/gallery");
+const memberPurge = require("../lib/memberPurge");
 const setup = require("../commands/setup");
 
 module.exports = {
@@ -25,6 +27,8 @@ module.exports = {
       if (interaction.isButton() && interaction.customId.startsWith("auc:")) return await auctions.handleButton(interaction);
       if (interaction.isButton() && interaction.customId.startsWith("crole:")) return await customRoles.handleButton(interaction);
       if (interaction.isButton() && interaction.customId.startsWith("gmb:")) return await gambling.handleButton(interaction);
+      if (interaction.isButton() && interaction.customId === gallery.WHERE_ID) return await gallery.handleButton(interaction);
+      if (interaction.isButton() && interaction.customId.startsWith("purge:")) return await memberPurge.handleButton(interaction);
       if (interaction.isButton() && interaction.customId.startsWith("tvc:")) return await tempVoice.handleButton(interaction);
       if (interaction.isUserSelectMenu() && interaction.customId.startsWith("tvc:")) return await tempVoice.handleSelect(interaction);
       if (interaction.isModalSubmit() && interaction.customId.startsWith("tvc:")) return await tempVoice.handleModal(interaction);
