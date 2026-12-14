@@ -1,0 +1,95 @@
+<!-- title: Handbook · Midnight Temptations -->
+<!-- description: How Midnight Temptations and its bot, Madam Midnight, work: verification, roles, levels, Tributes, auctions, custom roles, check-ins and commands. -->
+<h1 class="page-title">Handbook</h1>
+<p class="lede">How the server and its bot, Madam Midnight, work. Every number on this page comes straight from the bot's settings.</p>
+
+<nav class="toc" aria-label="On this page">
+  <a href="#verification">Verification</a> · <a href="#roles">Roles &amp; introductions</a> · <a href="#levels">Levels</a> · <a href="#tributes">{{CUR}}</a> · <a href="#gambling">The tables</a> · <a href="#auctions">Auctions</a> · <a href="#custom-roles">Custom roles</a> · <a href="#checkins">Check-ins</a> · <a href="#voice">Voice channels</a> · <a href="#media">Media</a> · <a href="#help">Getting help</a> · <a href="#commands">Commands</a>
+</nav>
+
+<h2 id="verification">Verification</h2>
+<p>Midnight Temptations is 21+. New members can only see the verification channel until staff verify their age.</p>
+<ul>
+  <li>Press <b>VERIFY</b> to open a private thread with you, the Owner and Staff. Pressing it again just links back to your open thread.</li>
+  <li>Staff <b>accept</b>, or <b>deny</b> with a reason sent to you by DM. A denial is either a retry, a kick (you can rejoin) or a ban.</li>
+  <li>Every image in the thread is deleted as soon as staff decide. The thread is locked, then deleted. Nothing in it is ever logged.</li>
+  <li>If you post nothing in the thread for {{IDLE_HOURS}} hours, it closes by itself and you can press VERIFY again.</li>
+</ul>
+
+<h2 id="roles">Roles &amp; introductions</h2>
+<p>Once verified, pick your roles from the menus in the roles channel:</p>
+<ul class="cols">{{MENUS}}</ul>
+<p>Then write an introduction in the Dominant, Submissive or Switch channel. Your first one earns <b>{{INTRO_XP}} XP</b>.</p>
+
+<h2 id="levels">Levels</h2>
+<ul>
+  <li><b>Chat:</b> {{MSG_XP}} XP per message, at most once every {{MSG_CD}} seconds.</li>
+  <li><b>Voice:</b> {{VOICE_XP}} XP for every minute in voice.</li>
+  <li><b>Level rewards:</b> every level pays {{PER_LEVEL}} {{CUR}} × the level you reach, once.</li>
+  <li><b>Inactivity:</b> after {{GRACE_DAYS}} days without activity, XP fades by {{DECAY}}% a day. Access you've earned stays: unlocks go by the highest level you've ever reached.</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>Level</th><th>Total XP</th><th>Reward for that level</th></tr></thead><tbody>{{LEVEL_ROWS}}</tbody></table></div>
+<h3>What levels unlock</h3>
+<div class="table-wrap"><table><thead><tr><th>Unlock</th><th>Needs</th><th>Total XP</th></tr></thead><tbody>{{GATES_ROWS}}</tbody></table></div>
+<p class="muted small">Staff skip every requirement.</p>
+
+<h2 id="tributes">{{CUR}}</h2>
+<p>Everyone starts with <b>{{START_BAL}} {{CUR}}</b>. Ways to earn more:</p>
+<ul>
+  <li><b>Levels:</b> see above.</li>
+  <li><b>Check-ins:</b> {{CHECKIN_PAY}} {{CUR}}, once per {{CHECKIN_HOURS}}-hour window.</li>
+  <li><b>Bumping:</b> run DISBOARD's <code>/bump</code> for {{BUMP_PAY}} {{CUR}}. The server can be bumped every {{BUMP_HOURS}} hours, and the bot pings Bumper Ping when it's due.</li>
+  <li><b>Other members:</b> <code>/tributes pay</code> sends {{CUR}} to someone, with an optional note.</li>
+</ul>
+<p>Spend them at <a href="#gambling">the tables</a>, in <a href="#auctions">auctions</a> and on <a href="#custom-roles">custom roles</a>. Check your balance with <code>/rank</code> or <code>/tributes balance</code>.</p>
+
+<h2 id="gambling">The tables</h2>
+<p>Bets run from {{MIN_BET}} to {{MAX_BET}} {{CUR}}, one every {{BET_CD}} seconds.</p>
+<div class="table-wrap"><table><thead><tr><th>Game</th><th>How it pays</th></tr></thead><tbody>
+  <tr><td><code>/gamble coinflip</code></td><td>Call heads or tails. A win pays 2×.</td></tr>
+  <tr><td><code>/gamble dice</code></td><td>Roll 1–100. 60+ pays 2×, 90+ pays 3×, 99+ pays 5×.</td></tr>
+  <tr><td><code>/gamble slots</code></td><td>Three reels. Any pair pays 1.5×, three 7s pay 250×.</td></tr>
+  <tr><td><code>/gamble blackjack</code></td><td>Beat the dealer to 21. Blackjack pays 3:2.</td></tr>
+</tbody></table></div>
+
+<h2 id="auctions">Auctions</h2>
+<ul>
+  <li>Staff run timed auctions. Bidding needs level {{AUCTION_LVL}}.</li>
+  <li>Every auction opens at {{MIN_BID}} {{CUR}} or more, and each bid beats the last by at least the auction's increment ({{INCREMENT}} unless staff set another).</li>
+  <li><b>Anti-sniping:</b> a bid in the last {{ANTI_SNIPE}} seconds extends the auction.</li>
+</ul>
+
+<h2 id="custom-roles">Custom roles</h2>
+<ul>
+  <li><code>/customrole request</code>: your own role, with a name and hex colour, for {{ROLE_PRICE}} {{CUR}}.</li>
+  <li><code>/customrole edit</code>: change its name or colour for {{ROLE_EDIT}} {{CUR}}.</li>
+  <li>Staff approve every request.</li>
+</ul>
+
+<h2 id="checkins">Check-ins</h2>
+<p><code>/checkin</code> lets staff know you're okay. It asks how you are mentally, spiritually and physically, whether you've had food and water, and for any notes. Every question is optional; an empty check-in still counts. Check-ins go to a staff-only channel, and if you haven't checked in for a while, staff may poke you with a reminder.</p>
+
+<h2 id="voice">Your own voice channel</h2>
+<p>Join the hub voice channel and you get your own, and you're moved into it. Its text chat has controls: rename it, set a user limit, lock or hide it, let people in or block them, kick someone, or hand it over. If the owner leaves, anyone inside can claim it. It's deleted two minutes after the last person leaves.</p>
+
+<h2 id="media">Media</h2>
+<ul>
+  <li><b>Media channels</b> delete everything after 5 minutes or 1 minute, depending on the channel.</li>
+  <li><b>Photo channels</b> open a reply thread on every post. Posting in them needs the right roles; post in the wrong one and the bot privately points you to the right channel.</li>
+  <li><b>Flash Pings:</b> opt in from the Pings menu to be pinged when something new goes up in a media channel.</li>
+</ul>
+
+<h2 id="help">Getting help</h2>
+<p><code>/gethelp</code> opens a private support thread with staff. You can have one open at a time, and you or staff can close it.</p>
+
+<h2 id="commands">Commands</h2>
+<div class="table-wrap"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody>
+  <tr><td><code>/rank</code></td><td>Your level, XP and {{CUR}}, or another member's.</td></tr>
+  <tr><td><code>/leaderboard</code></td><td>Top members by XP or {{CUR}}.</td></tr>
+  <tr><td><code>/tributes balance</code> · <code>/tributes pay</code></td><td>Check a balance, or send {{CUR}} to someone.</td></tr>
+  <tr><td><code>/gamble</code></td><td>Coinflip, dice, slots and blackjack.</td></tr>
+  <tr><td><code>/customrole request</code> · <code>/customrole edit</code></td><td>Buy or change your custom role.</td></tr>
+  <tr><td><code>/checkin</code></td><td>Tell staff you're okay.</td></tr>
+  <tr><td><code>/gethelp</code></td><td>Open a private support ticket.</td></tr>
+</tbody></table></div>
+<p class="muted small">Staff also have <code>/auction</code>, <code>/checkins</code>, <code>/xp</code>, <code>/setup</code>, <code>/delete</code> and the staff-only parts of <code>/tributes</code> and <code>/customrole</code>.</p>
