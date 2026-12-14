@@ -152,6 +152,7 @@ CREATE TABLE IF NOT EXISTS checkins (
   mentally TEXT,
   spiritually TEXT,
   physically TEXT,
+  food_water TEXT,
   notes TEXT,
   checked_in_at INTEGER NOT NULL
 );
@@ -186,6 +187,15 @@ CREATE TABLE IF NOT EXISTS temp_voice (
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_tv_owner ON temp_voice (owner_id);
+
+-- The last DISBOARD bump (one row). reminded_at NULL = reminder not sent yet.
+CREATE TABLE IF NOT EXISTS bump_state (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  last_message_id TEXT NOT NULL,
+  bumped_at INTEGER NOT NULL,
+  user_id TEXT,
+  reminded_at INTEGER
+);
 
 -- Bets held by an unfinished game (blackjack). Refunded on startup.
 CREATE TABLE IF NOT EXISTS gamble_holds (

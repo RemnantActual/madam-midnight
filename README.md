@@ -1,6 +1,6 @@
 # Midnight Temptations bot
 
-The Discord bot for **Midnight Temptations**, an 18+ community. It handles four jobs:
+The Discord bot for **Midnight Temptations**, a 21+ community. It handles four jobs:
 - ID-based age verification in private staff threads
 - self-role picker menus: DM Status, Gender Identity, Pronouns, Age Range, Sexuality, Relationship Status (plus open/closed dynamic), Timezone, Pings and Dynamic Role
 - media channels that delete every message after a set time (5 minutes and 1 minute)
@@ -113,6 +113,12 @@ The bot needs **Manage Channels**, **Move Members** and **Manage Permissions** (
 ## Flash Pings
 
 When someone posts a picture or video in a media channel, the bot pings the Flash Pings role (`mediaPings.roleId`) in that channel. It pings at most once per channel every `mediaPings.cooldownSeconds` (10), and the ping is deleted along with the post. Members opt in from the Kinky Pings menu. After changing menus, delete the old kinky panel messages and repost them with `/setup`.
+
+## Bump reminders
+
+When someone runs DISBOARD's `/bump` in any channel the bot can see, they earn `bump.rewardTributes` (25). After `bump.intervalMinutes` (120), the bot pings Bumper Ping (`bump.roleId`) once in `bump.channelId`. Discord doesn't let bots run other bots' commands, so a person has to do the bump.
+
+The timer survives restarts. At startup the bot also looks for a missed bump in the last 50 messages of the bump channel. It needs **View Channel**, **Send Messages**, **Read Message History** and **Mention All Roles** there.
 
 ## Logs (server log channel)
 

@@ -39,7 +39,7 @@ const q = {
   setReward: db.prepare("UPDATE checkin_status SET last_reward_at = ? WHERE user_id = ?"),
   setInterval: db.prepare("UPDATE checkin_status SET interval_hours = ? WHERE user_id = ?"),
   insertCheckin: db.prepare(
-    "INSERT INTO checkins (user_id, mentally, spiritually, physically, notes, checked_in_at) VALUES (?, ?, ?, ?, ?, ?)"
+    "INSERT INTO checkins (user_id, mentally, spiritually, physically, food_water, notes, checked_in_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
   ),
   recent: db.prepare("SELECT checked_in_at FROM checkins WHERE user_id = ? ORDER BY checked_in_at DESC LIMIT 15"),
   lastAlert: db.prepare("SELECT * FROM missed_checkin_alerts WHERE user_id = ? ORDER BY alerted_at DESC, id DESC LIMIT 1"),
@@ -125,9 +125,10 @@ function homeGuild(client) {
 
 // --- Member side ----------------------------------------------------------------
 const FIELDS = [
+  { id: "physically", label: "Physically?", style: TextInputStyle.Short, max: 200 },
   { id: "mentally", label: "Mentally?", style: TextInputStyle.Short, max: 200 },
   { id: "spiritually", label: "Spiritually?", style: TextInputStyle.Short, max: 200 },
-  { id: "physically", label: "Physically?", style: TextInputStyle.Short, max: 200 },
+  { id: "food_water", label: "Have you drank water/ate food?", style: TextInputStyle.Short, max: 200 },
   { id: "notes", label: "Anything else?", style: TextInputStyle.Paragraph, max: 1000 }
 ];
 
@@ -149,7 +150,7 @@ function buildModal() {
 const recordTx = db.transaction((userId, a, now = Date.now()) => {
   q.ensure.run(userId);
   q.setLast.run(now, userId);
-  q.insertCheckin.run(userId, a.mentally, a.spiritually, a.physically, a.notes, now);
+  q.insertCheckin.run(userId, a.mentally, a.spiritually, a.physically, a.food_water, a.notes, now);
   const row = q.status.get(userId);
   if (REWARD <= 0) return { rewarded: 0, nextRewardAt: null, row };
   const gap = Math.max(1, effectiveIntervalHours(row)) * HOUR_MS;

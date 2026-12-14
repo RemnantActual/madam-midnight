@@ -21,5 +21,6 @@ addColumnIfMissing("support_tickets", "kind", "TEXT NOT NULL DEFAULT 'support'")
 addColumnIfMissing("verification_tickets", "member_posted_at", "INTEGER");
 addColumnIfMissing("checkin_status", "interval_hours", "INTEGER");
 addColumnIfMissing("checkin_status", "last_reward_at", "INTEGER");
+addColumnIfMissing("checkins", "food_water", "TEXT");
 
 module.exports = db;

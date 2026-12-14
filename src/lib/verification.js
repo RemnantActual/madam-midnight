@@ -69,7 +69,7 @@ function buildPanel() {
     .setTitle("🔞 Verification Required")
     .setDescription(
       [
-        "**Midnight Temptations is an 18+ community.** Every member must verify their age before getting access to the rest of the server.",
+        "**Midnight Temptations is a 21+ community.** Every member must verify their age before getting access to the rest of the server.",
         "",
         "**How to verify**",
         "1. Press **VERIFY** below. A private thread opens that only you and staff can see.",

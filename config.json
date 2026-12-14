@@ -328,6 +328,12 @@
     "roleId": "1578298568979124304",
     "cooldownSeconds": 10
   },
+  "bump": {
+    "channelId": "1579583992100028516",
+    "roleId": "1578298053499158639",
+    "intervalMinutes": 120,
+    "rewardTributes": 25
+  },
   "tempVoice": {
     "hubChannelId": "1578739310503530577",
     "graceSeconds": 120,
