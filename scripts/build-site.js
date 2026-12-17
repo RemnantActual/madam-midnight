@@ -110,7 +110,7 @@ function layout(rel, meta, body) {
 </head>
 <body>
 <header class="topbar"><div class="topbar-inner">
-  <a class="brand" href="index.html"><span class="moon" aria-hidden="true"></span>Midnight Temptations</a>
+  <a class="brand" href="index.html" aria-label="Midnight Temptations"><img src="assets/icon.png" alt="" width="32" height="32"><span>Midnight Temptations</span></a>
   <nav>${nav}</nav>
   ${VARS.JOIN_TOP}
 </div></header>
